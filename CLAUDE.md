@@ -1,0 +1,138 @@
+# CLAUDE.md — Ofertas do Zeh (App Mobile)
+
+> Guia de colaboração para desenvolvimento assistido por IA.
+> Este arquivo é lido automaticamente pelo Claude Code a cada sessão.
+
+---
+
+## Contexto do Projeto
+
+**Ofertas do Zeh** é um app mobile de vitrine de ofertas/promoções para o consumidor final.
+O objetivo é apresentar produtos com desconto de forma visualmente atrativa, permitindo
+que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shopee).
+
+- **Stack principal:** React Native · Expo SDK 55 · TypeScript · Expo Router
+- **Estilização:** NativeWind (Tailwind CSS para React Native)
+- **Estado/Cache:** TanStack Query (React Query)
+- **HTTP:** Axios
+- **Plataforma:** Android (foco) + iOS
+- **Fase atual:** Scaffolding inicial — estrutura de navegação em construção
+
+---
+
+## Identidade Visual
+
+- **Nome:** Ofertas do Zeh
+- **Cor primária:** `#6B21A8` (roxo escuro)
+- **Cor de destaque:** `#FACC15` (amarelo)
+- **Cor de fundo:** `#F5F5F7` (cinza claro)
+- **Cor de sucesso/preço:** `#16A34A` (verde)
+- **Tipografia:** System font (SF Pro no iOS, Roboto no Android)
+
+---
+
+## API Backend
+
+- **Base URL (desenvolvimento):** `http://localhost:3000`
+- **Base URL (produção):** a definir
+- **Autenticação:** Não necessária para rotas públicas do app
+
+### Endpoints públicos utilizados pelo app:
+
+| Endpoint                | Descrição                                             |
+| ----------------------- | ----------------------------------------------------- |
+| `GET /offers`           | Listagem com paginação, filtros e busca               |
+| `GET /offers/:id`       | Detalhe de uma oferta                                 |
+| `GET /offers/:id/track` | Registra clique e redireciona para o link de afiliado |
+
+### Parâmetros de filtro disponíveis:
+
+- `page`, `limit` — paginação
+- `store` — AMAZON, SHOPEE, MERCADO_LIVRE, MAGALU
+- `status` — ACTIVE, INACTIVE, EXPIRED
+- `category` — TECH, HOME, SMARTPHONES, AUDIO, BEAUTY, OTHER
+- `search` — busca por título (mínimo 3 caracteres)
+- `orderByClicks` — asc | desc
+
+---
+
+## Estrutura de Pastas
+
+```
+app/
+├── (tabs)/
+│   ├── index.tsx          ← Home (listagem de ofertas)
+│   ├── categories.tsx     ← Filtro por categorias
+│   └── _layout.tsx        ← Tab navigation
+├── offer/
+│   └── [id].tsx           ← Detalhe da oferta
+└── _layout.tsx            ← Root layout
+
+components/
+├── OfferCard.tsx          ← Card de oferta
+├── CategoryFilter.tsx     ← Filtro de categorias
+├── SearchBar.tsx          ← Barra de busca
+└── PriceTag.tsx           ← Exibição de preço
+
+hooks/
+├── useOffers.ts           ← TanStack Query para listagem
+└── useOffer.ts            ← TanStack Query para detalhe
+
+services/
+└── api.ts                 ← Instância do Axios + funções de API
+
+constants/
+└── theme.ts               ← Cores, espaçamentos e tipografia
+```
+
+---
+
+## Convenções de Código
+
+| Categoria              | Convenção                            |
+| ---------------------- | ------------------------------------ |
+| Arquivos de componente | `PascalCase.tsx`                     |
+| Hooks                  | `camelCase.ts` com prefixo `use`     |
+| Serviços               | `camelCase.ts`                       |
+| Constantes             | `camelCase.ts`                       |
+| Estilos                | NativeWind (classes Tailwind inline) |
+
+---
+
+## Padrões de Componentes
+
+- Componentes funcionais com TypeScript sempre
+- Props tipadas com `interface` (prefixo `I`)
+- Evitar `any` — usar tipos explícitos
+- Imagens de produto: usar `expo-image` para cache automático
+- Deep links: usar `Linking.openURL()` do React Native para abrir apps nativos
+
+---
+
+## Deep Linking de Afiliados
+
+Ao clicar em "Ver oferta", o app deve:
+
+1. Chamar `GET /offers/:id/track` para registrar o clique
+2. Tentar abrir o app nativo (Amazon/Shopee) via deep link
+3. Fallback para o navegador se o app não estiver instalado
+
+Exemplos de deep links:
+
+- Amazon: `intent://www.amazon.com.br/dp/{ASIN}#Intent;scheme=https;package=com.amazon.mShop.android.shopping;end`
+- Shopee: `shopee://` + URL
+
+---
+
+## Restrições para o Assistente
+
+- **Nunca** usar `StyleSheet.create` — usar apenas classes NativeWind
+- **Nunca** commitar automaticamente sem instrução explícita
+- **Sempre** usar `expo-image` em vez de `Image` do React Native
+- **Sempre** tipar props e retornos de funções
+- **Sempre** que um novo componente ou tela for criado, atualizar este arquivo
+- Ao gerar código, seguir **rigorosamente** as convenções definidas aqui
+
+---
+
+_Mantido em sincronia com as decisões de arquitetura do projeto._
