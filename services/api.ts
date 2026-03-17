@@ -15,6 +15,7 @@ export interface IOffer {
   status: 'ACTIVE' | 'INACTIVE' | 'EXPIRED' | 'PENDING';
   category: 'TECH' | 'HOME' | 'SMARTPHONES' | 'AUDIO' | 'BEAUTY' | 'OTHER';
   clicks: number;
+  description?: string;
   createdAt: string;
   updatedAt: string;
 }
