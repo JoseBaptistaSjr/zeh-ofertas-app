@@ -1,5 +1,5 @@
-import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
 import { theme } from '../../constants/theme';
 
 export default function TabsLayout() {
@@ -9,9 +9,14 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: theme.colors.accent,
         tabBarInactiveTintColor: theme.colors.surface,
+        tabBarLabelStyle: {
+          fontSize: 12,
+        },
         tabBarStyle: {
           backgroundColor: theme.colors.primary,
           borderTopWidth: 0,
+          height: 64,
+          paddingBottom: 8,
         },
       }}
     >
@@ -19,8 +24,8 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
+          tabBarIcon: ({ focused, color }) => (
+            <Ionicons name={focused ? 'home' : 'home-outline'} size={26} color={color} />
           ),
         }}
       />
@@ -28,8 +33,8 @@ export default function TabsLayout() {
         name="categories"
         options={{
           title: 'Categorias',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="grid" size={size} color={color} />
+          tabBarIcon: ({ focused, color }) => (
+            <Ionicons name={focused ? 'grid' : 'grid-outline'} size={26} color={color} />
           ),
         }}
       />

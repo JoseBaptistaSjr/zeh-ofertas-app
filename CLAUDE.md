@@ -12,11 +12,11 @@ O objetivo é apresentar produtos com desconto de forma visualmente atrativa, pe
 que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shopee).
 
 - **Stack principal:** React Native · Expo SDK 55 · TypeScript · Expo Router
-- **Estilização:** NativeWind (Tailwind CSS para React Native)
+- **Estilização:** StyleSheet.create nativo do React Native + theme.ts
 - **Estado/Cache:** TanStack Query (React Query)
 - **HTTP:** Axios
 - **Plataforma:** Android (foco) + iOS
-- **Fase atual:** Scaffolding inicial — estrutura de navegação em construção
+- **Fase atual:** Tela Home implementada — listagem de ofertas com busca e paginação infinita
 
 ---
 
@@ -33,7 +33,7 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 
 ## API Backend
 
-- **Base URL (desenvolvimento):** `http://localhost:3000`
+- **Base URL (desenvolvimento):** `http://10.0.2.2:3000` (emulador Android) / `http://localhost:3000`
 - **Base URL (produção):** a definir
 - **Autenticação:** Não necessária para rotas públicas do app
 
@@ -61,28 +61,28 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 ```
 app/
 ├── (tabs)/
-│   ├── index.tsx          ← Home (listagem de ofertas)
+│   ├── index.tsx          ← Home (listagem de ofertas) ✅ implementada
 │   ├── categories.tsx     ← Filtro por categorias
-│   └── _layout.tsx        ← Tab navigation
+│   └── _layout.tsx        ← Tab navigation ✅
 ├── offer/
-│   └── [id].tsx           ← Detalhe da oferta
-└── _layout.tsx            ← Root layout
+│   └── [id].tsx           ← Detalhe da oferta (placeholder) ✅
+└── _layout.tsx            ← Root layout ✅
 
 components/
-├── OfferCard.tsx          ← Card de oferta
+├── OfferCard.tsx          ← Card de oferta ✅ criado
 ├── CategoryFilter.tsx     ← Filtro de categorias
-├── SearchBar.tsx          ← Barra de busca
+├── SearchBar.tsx          ← Barra de busca ✅ criado
 └── PriceTag.tsx           ← Exibição de preço
 
 hooks/
-├── useOffers.ts           ← TanStack Query para listagem
+├── useOffers.ts           ← TanStack Query para listagem ✅
 └── useOffer.ts            ← TanStack Query para detalhe
 
 services/
-└── api.ts                 ← Instância do Axios + funções de API
+└── api.ts                 ← Instância do Axios + funções de API ✅
 
 constants/
-└── theme.ts               ← Cores, espaçamentos e tipografia
+└── theme.ts               ← Cores, espaçamentos e tipografia ✅
 ```
 
 ---
@@ -95,7 +95,7 @@ constants/
 | Hooks                  | `camelCase.ts` com prefixo `use`     |
 | Serviços               | `camelCase.ts`                       |
 | Constantes             | `camelCase.ts`                       |
-| Estilos                | NativeWind (classes Tailwind inline) |
+| Estilos                | `StyleSheet.create` com `theme.ts`   |
 
 ---
 
@@ -106,6 +106,20 @@ constants/
 - Evitar `any` — usar tipos explícitos
 - Imagens de produto: usar `expo-image` para cache automático
 - Deep links: usar `Linking.openURL()` do React Native para abrir apps nativos
+
+---
+
+## Padrões de Estilo
+
+- **Sempre** usar `StyleSheet.create` — **nunca** usar `className` em componentes React Native
+- **Sempre** usar `theme.ts` para cores, espaçamentos e border radius — nunca hardcodar valores visuais
+- `StyleSheet.create` deve ser declarado **fora** da função do componente, no final do arquivo
+- **Sempre** adicionar `elevation` para sombras no Android + `shadowColor/shadowOpacity/shadowRadius` para iOS
+- Exemplo correto:
+  ```tsx
+  export function MeuComponente() { ... }
+  const styles = StyleSheet.create({ ... });
+  ```
 
 ---
 
@@ -126,10 +140,12 @@ Exemplos de deep links:
 
 ## Restrições para o Assistente
 
-- **Nunca** usar `StyleSheet.create` — usar apenas classes NativeWind
+- **Nunca** usar `className` em componentes React Native
+- **Nunca** usar `StyleSheet.create` dentro de funções de componente
 - **Nunca** commitar automaticamente sem instrução explícita
 - **Sempre** usar `expo-image` em vez de `Image` do React Native
 - **Sempre** tipar props e retornos de funções
+- **Sempre** usar `theme.ts` para todos os valores visuais
 - **Sempre** que um novo componente ou tela for criado, atualizar este arquivo
 - Ao gerar código, seguir **rigorosamente** as convenções definidas aqui
 

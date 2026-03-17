@@ -1,0 +1,58 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useCallback, useRef, useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { theme } from '../constants/theme';
+
+interface ISearchBarProps {
+  onChangeText: (text: string) => void;
+}
+
+export function SearchBar({ onChangeText }: ISearchBarProps) {
+  const [value, setValue] = useState('');
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleChange = useCallback(
+    (text: string) => {
+      setValue(text);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        onChangeText(text);
+      }, 500);
+    },
+    [onChangeText],
+  );
+
+  return (
+    <View style={styles.container}>
+      <Ionicons name="search" size={18} color={theme.colors.textMuted} />
+      <TextInput
+        style={styles.input}
+        placeholder="Buscar ofertas..."
+        placeholderTextColor={theme.colors.textMuted}
+        value={value}
+        onChangeText={handleChange}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.borderRadius.lg,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    marginHorizontal: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  input: {
+    flex: 1,
+    marginLeft: theme.spacing.sm,
+    color: theme.colors.text,
+    fontSize: 14,
+  },
+});
