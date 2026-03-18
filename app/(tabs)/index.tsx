@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { EmptyState } from '../../components/EmptyState';
 import { OfferCard } from '../../components/OfferCard';
 import { OfferCardSkeleton } from '../../components/OfferCardSkeleton';
 import { SearchBar } from '../../components/SearchBar';
@@ -28,6 +29,7 @@ export default function HomeScreen() {
     fetchNextPage,
     refetch,
     isRefetching,
+    isError,
   } = useOffers({ search: search.length >= 3 ? search : undefined });
 
   const offers = data?.pages.flatMap((page) => page.data) ?? [];
@@ -52,7 +54,7 @@ export default function HomeScreen() {
           <Ionicons name="pricetag" size={22} color={theme.colors.accent} />
           <Text style={styles.headerTitle}>Ofertas do Zeh</Text>
         </View>
-        <SearchBar onChangeText={setSearch} />
+        <SearchBar value={search} onChangeText={setSearch} />
       </View>
 
       {isLoading ? (
@@ -61,6 +63,14 @@ export default function HomeScreen() {
             <OfferCardSkeleton key={i} />
           ))}
         </View>
+      ) : isError ? (
+        <EmptyState
+          icon="cloud-offline-outline"
+          title="Erro ao carregar"
+          message="Verifique sua conexão e tente novamente"
+          buttonLabel="Tentar novamente"
+          onButtonPress={refetch}
+        />
       ) : (
         <FlatList
           data={offers}
@@ -74,9 +84,15 @@ export default function HomeScreen() {
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
-            <View style={styles.centered}>
-              <Text style={styles.emptyText}>Nenhuma oferta encontrada</Text>
-            </View>
+            !isLoading ? (
+              <EmptyState
+                icon="search-outline"
+                title="Nenhuma oferta encontrada"
+                message="Tente buscar por outro termo"
+                buttonLabel="Limpar busca"
+                onButtonPress={() => setSearch('')}
+              />
+            ) : null
           }
           ListFooterComponent={
             isFetchingNextPage ? (
@@ -120,16 +136,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     padding: theme.spacing.xs,
-  },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 80,
-  },
-  emptyText: {
-    color: theme.colors.textMuted,
-    fontSize: 16,
   },
   listContent: {
     padding: theme.spacing.xs,

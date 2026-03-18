@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { EmptyState } from '../../components/EmptyState';
 import { theme } from '../../constants/theme';
 import { useOffer } from '../../hooks/useOffer';
 import { IOffer, trackOfferClick } from '../../services/api';
@@ -111,12 +112,13 @@ export default function OfferDetailScreen() {
       {isLoading && <OfferDetailSkeleton />}
 
       {isError && (
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>Não foi possível carregar a oferta.</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={() => refetch()}>
-            <Text style={styles.retryButtonText}>Tentar novamente</Text>
-          </TouchableOpacity>
-        </View>
+        <EmptyState
+          icon="cloud-offline-outline"
+          title="Erro ao carregar"
+          message="Verifique sua conexão e tente novamente"
+          buttonLabel="Tentar novamente"
+          onButtonPress={refetch}
+        />
       )}
 
       {offer && (
@@ -317,29 +319,6 @@ const styles = StyleSheet.create({
     color: theme.colors.surface,
     fontSize: 16,
     fontWeight: 'bold',
-  },
-  errorContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: theme.spacing.xl,
-  },
-  errorText: {
-    color: theme.colors.textMuted,
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: theme.spacing.md,
-  },
-  retryButton: {
-    backgroundColor: theme.colors.primary,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.md,
-  },
-  retryButtonText: {
-    color: theme.colors.surface,
-    fontSize: 14,
-    fontWeight: '600',
   },
   // Skeleton
   skeletonImage: {

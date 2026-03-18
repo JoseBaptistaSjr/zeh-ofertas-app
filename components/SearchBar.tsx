@@ -5,11 +5,19 @@ import { theme } from '../constants/theme';
 
 interface ISearchBarProps {
   onChangeText: (text: string) => void;
+  value?: string;
 }
 
-export function SearchBar({ onChangeText }: ISearchBarProps) {
-  const [value, setValue] = useState('');
+export function SearchBar({ onChangeText, value: valueProp }: ISearchBarProps) {
+  const [value, setValue] = useState(valueProp ?? '');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Sync internal state when parent clears the value
+  const prevPropRef = useRef(valueProp);
+  if (valueProp !== prevPropRef.current) {
+    prevPropRef.current = valueProp;
+    setValue(valueProp ?? '');
+  }
 
   const handleChange = useCallback(
     (text: string) => {

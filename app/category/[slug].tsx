@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { EmptyState } from '../../components/EmptyState';
 import { OfferCard } from '../../components/OfferCard';
 import { OfferCardSkeleton } from '../../components/OfferCardSkeleton';
 import { CATEGORY_META } from '../../constants/categories';
@@ -55,18 +56,21 @@ export default function CategoryScreen() {
           ))}
         </View>
       ) : isError ? (
-        <View style={styles.centered}>
-          <Ionicons name="alert-circle-outline" size={48} color={theme.colors.textMuted} />
-          <Text style={styles.errorText}>Não foi possível carregar as ofertas.</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={() => refetch()}>
-            <Text style={styles.retryText}>Tentar novamente</Text>
-          </TouchableOpacity>
-        </View>
+        <EmptyState
+          icon="cloud-offline-outline"
+          title="Erro ao carregar"
+          message="Verifique sua conexão e tente novamente"
+          buttonLabel="Tentar novamente"
+          onButtonPress={refetch}
+        />
       ) : offers.length === 0 ? (
-        <View style={styles.centered}>
-          <Ionicons name="sad-outline" size={48} color={theme.colors.textMuted} />
-          <Text style={styles.emptyText}>Nenhuma oferta nesta categoria.</Text>
-        </View>
+        <EmptyState
+          icon="pricetag-outline"
+          title="Nenhuma oferta nessa categoria"
+          message="Ainda não temos ofertas aqui, mas estamos trabalhando nisso!"
+          buttonLabel="Ver todas as ofertas"
+          onButtonPress={() => router.back()}
+        />
       ) : (
         <FlatList
           data={offers}
@@ -129,33 +133,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: theme.spacing.xs,
-  },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.spacing.md,
-    padding: theme.spacing.xl,
-  },
-  errorText: {
-    fontSize: 15,
-    color: theme.colors.textMuted,
-    textAlign: 'center',
-  },
-  emptyText: {
-    fontSize: 15,
-    color: theme.colors.textMuted,
-    textAlign: 'center',
-  },
-  retryButton: {
-    backgroundColor: theme.colors.primary,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.md,
-  },
-  retryText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14,
   },
 });
