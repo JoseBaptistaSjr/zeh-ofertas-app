@@ -1,11 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import {
+  Alert,
   Animated,
   Linking,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -38,22 +41,24 @@ function formatPrice(value: number | string): string {
   return Number(value).toFixed(2).replace('.', ',');
 }
 
+function getExpiryLabel(expiresAt: string): string | null {
+  const diff = new Date(expiresAt).getTime() - Date.now();
+  if (diff <= 0) return null;
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  if (hours < 1) return 'Expira em menos de 1h';
+  if (hours < 24) return `Expira em ${hours}h`;
+  const days = Math.floor(hours / 24);
+  return `Expira em ${days} dia${days > 1 ? 's' : ''}`;
+}
+
 function OfferDetailSkeleton() {
   const pulse = useRef(new Animated.Value(0.4)).current;
 
   useEffect(() => {
     const animation = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulse, {
-          toValue: 1,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulse, {
-          toValue: 0.4,
-          duration: 800,
-          useNativeDriver: true,
-        }),
+        Animated.timing(pulse, { toValue: 1, duration: 800, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.4, duration: 800, useNativeDriver: true }),
       ]),
     );
     animation.start();
@@ -87,6 +92,10 @@ export default function OfferDetailScreen() {
   const discounted = offer ? Number(offer.discountedPrice) : 0;
   const discount = original > 0 ? Math.round((1 - discounted / original) * 100) : 0;
 
+  const expiryLabel = offer?.expires_at ? getExpiryLabel(offer.expires_at) : null;
+  const isUrgent = expiryLabel !== null &&
+    (new Date(offer!.expires_at!).getTime() - Date.now()) < 24 * 60 * 60 * 1000;
+
   const handleViewOffer = async () => {
     if (!offer?.link) return;
     try {
@@ -94,6 +103,28 @@ export default function OfferDetailScreen() {
     } finally {
       await Linking.openURL(offer.link);
     }
+  };
+
+  const handleCouponAndGo = async () => {
+    if (!offer?.coupon_code || !offer?.link) return;
+    await Clipboard.setStringAsync(offer.coupon_code);
+    Alert.alert('Cupom copiado!', `"${offer.coupon_code}" copiado para a área de transferência.`, [
+      { text: 'OK', onPress: handleViewOffer },
+    ]);
+  };
+
+  const handleShare = async () => {
+    if (!offer) return;
+    const couponLine = offer.coupon_code ? `🎟️ Cupom: ${offer.coupon_code}\n` : '';
+    const storeLine = STORE_LABEL[offer.store] ? `🏪 ${STORE_LABEL[offer.store]}\n` : '';
+    const message =
+      `🔥 ${offer.title}\n` +
+      `💰 De R$ ${formatPrice(original)} por R$ ${formatPrice(discounted)}\n` +
+      storeLine +
+      couponLine +
+      `🔗 ${offer.link}\n\n` +
+      `Encontrei no app Ofertas do Zeh!`;
+    await Share.share({ message });
   };
 
   return (
@@ -107,6 +138,11 @@ export default function OfferDetailScreen() {
         <Text style={styles.headerTitle} numberOfLines={1}>
           {offer?.title ?? 'Detalhes da oferta'}
         </Text>
+        {offer && (
+          <TouchableOpacity onPress={handleShare} style={styles.shareButton}>
+            <Ionicons name="share-social-outline" size={24} color={theme.colors.surface} />
+          </TouchableOpacity>
+        )}
       </View>
 
       {isLoading && <OfferDetailSkeleton />}
@@ -160,6 +196,16 @@ export default function OfferDetailScreen() {
                   <Text style={styles.discountBadgeText}>-{discount}%</Text>
                 </View>
               )}
+              {expiryLabel && (
+                <View style={[styles.expiryBadge, isUrgent && styles.expiryBadgeUrgent]}>
+                  <Ionicons
+                    name="time-outline"
+                    size={11}
+                    color={isUrgent ? '#FFFFFF' : theme.colors.surface}
+                  />
+                  <Text style={styles.expiryBadgeText}>{expiryLabel}</Text>
+                </View>
+              )}
             </View>
 
             <Text style={styles.title}>{offer.title}</Text>
@@ -180,13 +226,26 @@ export default function OfferDetailScreen() {
             )}
 
             {!!offer.link && (
-              <TouchableOpacity
-                style={styles.ctaButton}
-                onPress={handleViewOffer}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.ctaButtonText}>Ver oferta</Text>
-              </TouchableOpacity>
+              offer.coupon_code ? (
+                <TouchableOpacity
+                  style={styles.couponButton}
+                  onPress={handleCouponAndGo}
+                  activeOpacity={0.85}
+                >
+                  <Ionicons name="pricetag-outline" size={18} color="#111827" />
+                  <Text style={styles.couponButtonText}>
+                    Copiar cupom e ir para a loja
+                  </Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={styles.ctaButton}
+                  onPress={handleViewOffer}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.ctaButtonText}>Ver oferta</Text>
+                </TouchableOpacity>
+              )
             )}
           </View>
         </ScrollView>
@@ -215,6 +274,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     flex: 1,
+  },
+  shareButton: {
+    marginLeft: theme.spacing.md,
   },
   scroll: {
     flex: 1,
@@ -281,6 +343,23 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
   },
+  expiryBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: theme.colors.primary,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: theme.borderRadius.full,
+  },
+  expiryBadgeUrgent: {
+    backgroundColor: '#DC2626',
+  },
+  expiryBadgeText: {
+    color: theme.colors.surface,
+    fontSize: 12,
+    fontWeight: '500',
+  },
   title: {
     color: theme.colors.text,
     fontSize: 18,
@@ -317,6 +396,21 @@ const styles = StyleSheet.create({
   },
   ctaButtonText: {
     color: theme.colors.surface,
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  couponButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing.sm,
+    backgroundColor: theme.colors.accent,
+    paddingVertical: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
+    marginTop: theme.spacing.sm,
+  },
+  couponButtonText: {
+    color: '#111827',
     fontSize: 16,
     fontWeight: 'bold',
   },

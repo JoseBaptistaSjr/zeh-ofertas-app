@@ -16,6 +16,8 @@ export interface IOffer {
   category: 'TECH' | 'HOME' | 'SMARTPHONES' | 'AUDIO' | 'BEAUTY' | 'OTHER';
   clicks: number;
   description?: string;
+  coupon_code?: string;
+  expires_at?: string;
   createdAt: string;
   updatedAt: string;
 }
