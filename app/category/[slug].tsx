@@ -83,9 +83,7 @@ export default function CategoryScreen() {
           onRefresh={refetch}
           refreshing={false}
           ListFooterComponent={renderFooter}
-          renderItem={({ item }) => (
-            <OfferCard offer={item} onPress={() => router.push(`/offer/${item.id}`)} />
-          )}
+          renderItem={({ item }) => <OfferCard offer={item} />}
         />
       )}
     </SafeAreaView>

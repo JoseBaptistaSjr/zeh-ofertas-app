@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
-import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { IOffer } from '../services/api';
+import { useRouter } from 'expo-router';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { theme } from '../constants/theme';
+import { IOffer } from '../services/api';
 
 const STORE_LABEL: Record<IOffer['store'], string> = {
   AMAZON: 'Amazon',
@@ -22,20 +23,25 @@ const CATEGORY_LABEL: Record<IOffer['category'], string> = {
 
 interface IOfferCardProps {
   offer: IOffer;
-  onPress: () => void;
 }
 
 function formatPrice(value: number | string): string {
   return Number(value).toFixed(2).replace('.', ',');
 }
 
-export function OfferCard({ offer, onPress }: IOfferCardProps) {
+export function OfferCard({ offer }: IOfferCardProps) {
+  const router = useRouter();
   const original = Number(offer.originalPrice);
   const discounted = Number(offer.discountedPrice);
   const discount = original > 0 ? Math.round((1 - discounted / original) * 100) : 0;
 
+  const handlePress = () => {
+    if (!offer.id) return;
+    router.push(`/offer/${offer.id}`);
+  };
+
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
+    <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.7}>
       <View style={styles.imageContainer}>
         {offer.imageUrl ? (
           <Image
@@ -72,20 +78,9 @@ export function OfferCard({ offer, onPress }: IOfferCardProps) {
           <Text style={styles.discountedPrice}>R$ {formatPrice(discounted)}</Text>
         </View>
 
-        <View style={styles.footer}>
-          {STORE_LABEL[offer.store] !== '' && (
-            <Text style={styles.store}>{STORE_LABEL[offer.store]}</Text>
-          )}
-          {!!offer.link && (
-            <TouchableOpacity
-              style={styles.linkButton}
-              onPress={() => Linking.openURL(offer.link)}
-              activeOpacity={0.75}
-            >
-              <Text style={styles.linkButtonText}>Ver oferta</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        {STORE_LABEL[offer.store] !== '' && (
+          <Text style={styles.store}>{STORE_LABEL[offer.store]}</Text>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -171,25 +166,9 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: 'bold',
   },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: theme.spacing.xs,
-  },
   store: {
     color: theme.colors.textMuted,
     fontSize: 13,
-  },
-  linkButton: {
-    backgroundColor: theme.colors.primary,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: theme.borderRadius.sm,
-  },
-  linkButtonText: {
-    color: theme.colors.surface,
-    fontSize: 12,
-    fontWeight: '600',
+    marginTop: theme.spacing.xs,
   },
 });

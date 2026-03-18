@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useRouter } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -18,7 +18,6 @@ import { useOffers } from '../../hooks/useOffers';
 import { IOffer } from '../../services/api';
 
 export default function HomeScreen() {
-  const router = useRouter();
   const [search, setSearch] = useState('');
 
   const {
@@ -39,10 +38,8 @@ export default function HomeScreen() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const renderItem = useCallback(
-    ({ item }: { item: IOffer }) => (
-      <OfferCard offer={item} onPress={() => router.push(`/offer/${item.id}`)} />
-    ),
-    [router],
+    ({ item }: { item: IOffer }) => <OfferCard offer={item} />,
+    [],
   );
 
   return (
