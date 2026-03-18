@@ -5,6 +5,11 @@
     "version": "1.0.0",
     "scheme": "zehofertasapp",
     "icon": "./assets/logoAPP.png",
+    "splash": {
+      "image": "./assets/logoAPP.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#6B21A8"
+    },
     "userInterfaceStyle": "light",
     "web": {
       "bundler": "metro"
