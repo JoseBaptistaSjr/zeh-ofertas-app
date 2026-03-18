@@ -38,7 +38,7 @@ export interface IOffersParams {
 }
 
 export async function getOffers(params?: IOffersParams): Promise<IOffersResponse> {
-  const { data } = await api.get<IOffersResponse>('/offers', { params });
+  const { data } = await api.get<IOffersResponse>('/offers', { params: { origin: 'app', ...params } });
   return data;
 }
 
