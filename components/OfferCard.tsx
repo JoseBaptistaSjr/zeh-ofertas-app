@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -77,6 +78,15 @@ export function OfferCard({ offer }: IOfferCardProps) {
           <Text style={styles.originalPrice}>R$ {formatPrice(original)}</Text>
           <Text style={styles.discountedPrice}>R$ {formatPrice(discounted)}</Text>
         </View>
+
+        {!!offer.couponCode && (
+          <View style={styles.couponBadge}>
+            <Ionicons name="ticket-outline" size={11} color="#92400E" />
+            <Text style={styles.couponText} numberOfLines={1}>
+              {offer.couponCode}
+            </Text>
+          </View>
+        )}
 
         {STORE_LABEL[offer.store] !== '' && (
           <Text style={styles.store}>{STORE_LABEL[offer.store]}</Text>
@@ -170,5 +180,24 @@ const styles = StyleSheet.create({
     color: theme.colors.textMuted,
     fontSize: 13,
     marginTop: theme.spacing.xs,
+  },
+  couponBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    alignSelf: 'flex-start',
+    marginTop: theme.spacing.xs,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: theme.borderRadius.sm,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: theme.colors.accent,
+    backgroundColor: '#FEFCE8',
+  },
+  couponText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#92400E',
   },
 });
