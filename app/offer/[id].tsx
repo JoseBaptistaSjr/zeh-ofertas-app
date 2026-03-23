@@ -92,11 +92,11 @@ export default function OfferDetailScreen() {
   const discounted = offer ? Number(offer.discountedPrice) : 0;
   const discount = original > 0 ? Math.round((1 - discounted / original) * 100) : 0;
 
-  const expiryLabel = offer?.expires_at ? getExpiryLabel(offer.expires_at) : null;
+  const expiryLabel = offer?.expiresAt ? getExpiryLabel(offer.expiresAt) : null;
   const isUrgent = expiryLabel !== null &&
-    (new Date(offer!.expires_at!).getTime() - Date.now()) < 24 * 60 * 60 * 1000;
-  const isExpired = offer?.expires_at
-    ? new Date(offer.expires_at).getTime() < Date.now()
+    (new Date(offer!.expiresAt!).getTime() - Date.now()) < 24 * 60 * 60 * 1000;
+  const isExpired = offer?.expiresAt
+    ? new Date(offer.expiresAt).getTime() < Date.now()
     : false;
 
   const handleViewOffer = async () => {
@@ -117,16 +117,16 @@ export default function OfferDetailScreen() {
 
   const handleCouponAndGo = async () => {
     if (isExpired) return;
-    if (!offer?.coupon_code || !offer?.link) return;
-    await Clipboard.setStringAsync(offer.coupon_code);
-    Alert.alert('Cupom copiado!', `"${offer.coupon_code}" copiado para a área de transferência.`, [
+    if (!offer?.couponCode || !offer?.link) return;
+    await Clipboard.setStringAsync(offer.couponCode);
+    Alert.alert('Cupom copiado!', `"${offer.couponCode}" copiado para a área de transferência.`, [
       { text: 'OK', onPress: handleViewOffer },
     ]);
   };
 
   const handleShare = async () => {
     if (!offer) return;
-    const couponLine = offer.coupon_code ? `🎟️ Cupom: ${offer.coupon_code}\n` : '';
+    const couponLine = offer.couponCode ? `🎟️ Cupom: ${offer.couponCode}\n` : '';
     const storeLine = STORE_LABEL[offer.store] ? `🏪 ${STORE_LABEL[offer.store]}\n` : '';
     const message =
       `🔥 ${offer.title}\n` +
@@ -244,7 +244,7 @@ export default function OfferDetailScreen() {
             {!!offer.link && (
               isExpired ? (
                 <>
-                  {!!offer.coupon_code && (
+                  {!!offer.couponCode && (
                     <TouchableOpacity
                       style={[styles.couponButton, styles.couponButtonDisabled]}
                       disabled
@@ -266,7 +266,7 @@ export default function OfferDetailScreen() {
                     </Text>
                   </TouchableOpacity>
                 </>
-              ) : offer.coupon_code ? (
+              ) : offer.couponCode ? (
                 <TouchableOpacity
                   style={styles.couponButton}
                   onPress={handleCouponAndGo}
