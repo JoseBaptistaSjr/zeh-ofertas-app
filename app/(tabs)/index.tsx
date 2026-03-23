@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { useNetInfo } from '@react-native-community/netinfo';
 import {
   ActivityIndicator,
   FlatList,
@@ -19,6 +20,8 @@ import { IOffer } from '../../services/api';
 
 export default function HomeScreen() {
   const [search, setSearch] = useState('');
+  const netInfo = useNetInfo();
+  const isOffline = netInfo.isConnected === false;
 
   const {
     data,
@@ -37,6 +40,11 @@ export default function HomeScreen() {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+  const handleRefresh = useCallback(() => {
+    if (isOffline) return;
+    refetch();
+  }, [isOffline, refetch]);
+
   const renderItem = useCallback(
     ({ item }: { item: IOffer }) => <OfferCard offer={item} />,
     [],
@@ -54,7 +62,23 @@ export default function HomeScreen() {
         <SearchBar value={search} onChangeText={setSearch} />
       </View>
 
-      {isLoading ? (
+      {isOffline && offers.length > 0 && (
+        <View style={styles.offlineBanner}>
+          <Text style={styles.offlineBannerText}>
+            Você está navegando offline. As ofertas podem estar desatualizadas.
+          </Text>
+        </View>
+      )}
+
+      {isOffline && offers.length === 0 ? (
+        <EmptyState
+          icon="cloud-offline-outline"
+          title="Sem conexão"
+          message="Verifique sua internet e tente novamente."
+          buttonLabel="Recarregar"
+          onButtonPress={refetch}
+        />
+      ) : isLoading ? (
         <View style={styles.skeletonGrid}>
           {[0, 1, 2, 3].map((i) => (
             <OfferCardSkeleton key={i} />
@@ -77,7 +101,7 @@ export default function HomeScreen() {
           columnWrapperStyle={styles.columnWrapper}
           contentContainerStyle={styles.listContent}
           refreshing={isRefetching && !isFetchingNextPage}
-          onRefresh={refetch}
+          onRefresh={handleRefresh}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
@@ -140,5 +164,16 @@ const styles = StyleSheet.create({
   footer: {
     paddingVertical: theme.spacing.md,
     alignItems: 'center',
+  },
+  offlineBanner: {
+    backgroundColor: theme.colors.accent,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
+  },
+  offlineBannerText: {
+    color: '#111827',
+    fontSize: 13,
+    textAlign: 'center',
+    fontWeight: '500',
   },
 });
