@@ -95,17 +95,28 @@ export default function OfferDetailScreen() {
   const expiryLabel = offer?.expires_at ? getExpiryLabel(offer.expires_at) : null;
   const isUrgent = expiryLabel !== null &&
     (new Date(offer!.expires_at!).getTime() - Date.now()) < 24 * 60 * 60 * 1000;
+  const isExpired = offer?.expires_at
+    ? new Date(offer.expires_at).getTime() < Date.now()
+    : false;
 
   const handleViewOffer = async () => {
     if (!offer?.link) return;
     try {
       await trackOfferClick(offer.id);
+    } catch (err) {
+      console.error('[tracking] falha silenciosa:', err);
     } finally {
-      await Linking.openURL(offer.link);
+      try {
+        await Linking.openURL(offer.link);
+      } catch (linkErr) {
+        console.error('[linking] falha ao abrir URL:', linkErr);
+        Alert.alert('Erro', 'Não foi possível abrir o link desta oferta no momento.');
+      }
     }
   };
 
   const handleCouponAndGo = async () => {
+    if (isExpired) return;
     if (!offer?.coupon_code || !offer?.link) return;
     await Clipboard.setStringAsync(offer.coupon_code);
     Alert.alert('Cupom copiado!', `"${offer.coupon_code}" copiado para a área de transferência.`, [
@@ -138,7 +149,7 @@ export default function OfferDetailScreen() {
         <Text style={styles.headerTitle} numberOfLines={1}>
           {offer?.title ?? 'Detalhes da oferta'}
         </Text>
-        {offer && (
+        {offer && !isExpired && (
           <TouchableOpacity onPress={handleShare} style={styles.shareButton}>
             <Ionicons name="share-social-outline" size={24} color={theme.colors.surface} />
           </TouchableOpacity>
@@ -196,7 +207,12 @@ export default function OfferDetailScreen() {
                   <Text style={styles.discountBadgeText}>-{discount}%</Text>
                 </View>
               )}
-              {expiryLabel && (
+              {isExpired ? (
+                <View style={[styles.expiryBadge, styles.expiryBadgeUrgent]}>
+                  <Ionicons name="time-outline" size={11} color="#FFFFFF" />
+                  <Text style={styles.expiryBadgeText}>Expirada</Text>
+                </View>
+              ) : expiryLabel ? (
                 <View style={[styles.expiryBadge, isUrgent && styles.expiryBadgeUrgent]}>
                   <Ionicons
                     name="time-outline"
@@ -205,7 +221,7 @@ export default function OfferDetailScreen() {
                   />
                   <Text style={styles.expiryBadgeText}>{expiryLabel}</Text>
                 </View>
-              )}
+              ) : null}
             </View>
 
             <Text style={styles.title}>{offer.title}</Text>
@@ -226,7 +242,31 @@ export default function OfferDetailScreen() {
             )}
 
             {!!offer.link && (
-              offer.coupon_code ? (
+              isExpired ? (
+                <>
+                  {!!offer.coupon_code && (
+                    <TouchableOpacity
+                      style={[styles.couponButton, styles.couponButtonDisabled]}
+                      disabled
+                      activeOpacity={1}
+                    >
+                      <Ionicons name="pricetag-outline" size={18} color="#111827" />
+                      <Text style={styles.couponButtonText}>
+                        Copiar cupom e ir para a loja
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                  <TouchableOpacity
+                    style={[styles.ctaButton, styles.ctaButtonDisabled]}
+                    disabled
+                    activeOpacity={1}
+                  >
+                    <Text style={[styles.ctaButtonText, styles.ctaButtonDisabledText]}>
+                      Oferta Expirada
+                    </Text>
+                  </TouchableOpacity>
+                </>
+              ) : offer.coupon_code ? (
                 <TouchableOpacity
                   style={styles.couponButton}
                   onPress={handleCouponAndGo}
@@ -409,6 +449,9 @@ const styles = StyleSheet.create({
     borderRadius: theme.borderRadius.md,
     marginTop: theme.spacing.sm,
   },
+  couponButtonDisabled: {
+    opacity: 0.5,
+  },
   couponButtonText: {
     color: '#111827',
     fontSize: 16,
@@ -466,5 +509,12 @@ const styles = StyleSheet.create({
     borderRadius: theme.borderRadius.md,
     backgroundColor: '#E2E8F0',
     marginTop: theme.spacing.sm,
+  },
+  ctaButtonDisabled: {
+    backgroundColor: theme.colors.border,
+    opacity: 0.5,
+  },
+  ctaButtonDisabledText: {
+    color: theme.colors.textMuted,
   },
 });
