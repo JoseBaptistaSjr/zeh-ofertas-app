@@ -1,13 +1,28 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
-import { Stack } from 'expo-router';
+import { ErrorBoundaryProps, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { EmptyState } from '../components/EmptyState';
 import { theme } from '../constants/theme';
 
 // Prevent the splash screen from auto-hiding before the app is ready.
 SplashScreen.preventAutoHideAsync();
+
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <View style={{ flex: 1 }}>
+      <EmptyState
+        icon="cloud-offline-outline"
+        title="Ops! Algo deu errado."
+        message={error.message || 'Ocorreu um erro inesperado.'}
+        buttonLabel="Tentar novamente"
+        onButtonPress={retry}
+      />
+    </View>
+  );
+}
 
 // QueryClient created outside component so it's ready before the splash hides,
 // allowing TanStack Query to start prefetching during the splash screen.
