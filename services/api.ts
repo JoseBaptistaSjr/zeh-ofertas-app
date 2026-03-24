@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+const DEV_API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:3000';
+const PROD_API_URL = 'https://zeh-ofertas-hub.onrender.com';
+
 const api = axios.create({
-  baseURL: process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:3000',
+  baseURL: __DEV__ ? DEV_API_URL : PROD_API_URL,
 });
 
 export interface IOffer {
