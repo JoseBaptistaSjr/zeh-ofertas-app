@@ -1,44 +1,85 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { theme } from '../../constants/theme';
+import { useAppTheme } from '../../contexts/ThemeContext';
+import { ThemeMode } from '../../hooks/useTheme';
 
 export default function SettingsScreen() {
+  const { colors, mode, setThemeMode } = useAppTheme();
+
+  const options: { label: string; value: ThemeMode; icon: string }[] = [
+    { label: 'Claro', value: 'light', icon: 'sunny-outline' },
+    { label: 'Escuro', value: 'dark', icon: 'moon-outline' },
+    { label: 'Sistema', value: 'system', icon: 'phone-portrait-outline' },
+  ];
+
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Ajustes</Text>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Ajustes</Text>
       </View>
+
       <View style={styles.body}>
-        <Text style={styles.soon}>Configurações em breve</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Aparência</Text>
+
+        <View style={[styles.optionsCard, { backgroundColor: colors.surface }]}>
+          {options.map((opt, index) => (
+            <Pressable
+              key={opt.value}
+              style={[
+                styles.option,
+                { borderBottomColor: colors.border },
+                index === options.length - 1 && { borderBottomWidth: 0 },
+              ]}
+              onPress={() => setThemeMode(opt.value)}
+            >
+              <View style={styles.optionLeft}>
+                <Ionicons name={opt.icon as React.ComponentProps<typeof Ionicons>['name']} size={20} color={colors.text} />
+                <Text style={[styles.optionLabel, { color: colors.text }]}>{opt.label}</Text>
+              </View>
+              {mode === opt.value && (
+                <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+              )}
+            </Pressable>
+          ))}
+        </View>
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
+  safeArea: { flex: 1 },
   header: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.md,
-    backgroundColor: theme.colors.surface,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
   },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: theme.colors.text,
+  headerTitle: { fontSize: 20, fontWeight: '700' },
+  body: { flex: 1, padding: 16 },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 8,
   },
-  body: {
-    flex: 1,
+  optionsCard: {
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  option: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
   },
-  soon: {
-    fontSize: 16,
-    color: theme.colors.textMuted,
+  optionLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
+  optionLabel: { fontSize: 16 },
 });

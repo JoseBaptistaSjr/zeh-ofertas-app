@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '../../components/EmptyState';
+import { useAppTheme } from '../../contexts/ThemeContext';
 import { theme } from '../../constants/theme';
 import { useOffer } from '../../hooks/useOffer';
 import { IOffer, trackOfferClick } from '../../services/api';
@@ -53,6 +54,7 @@ function getExpiryLabel(expiresAt: string): string | null {
 
 function OfferDetailSkeleton() {
   const pulse = useRef(new Animated.Value(0.4)).current;
+  const { colors } = useAppTheme();
 
   useEffect(() => {
     const animation = Animated.loop(
@@ -67,17 +69,17 @@ function OfferDetailSkeleton() {
 
   return (
     <Animated.View style={{ opacity: pulse }}>
-      <View style={styles.skeletonImage} />
+      <View style={[styles.skeletonImage, { backgroundColor: colors.border }]} />
       <View style={styles.skeletonContent}>
         <View style={styles.skeletonBadgesRow}>
-          <View style={styles.skeletonBadge} />
-          <View style={styles.skeletonBadge} />
+          <View style={[styles.skeletonBadge, { backgroundColor: colors.border }]} />
+          <View style={[styles.skeletonBadge, { backgroundColor: colors.border }]} />
         </View>
-        <View style={styles.skeletonTitleLine} />
-        <View style={styles.skeletonTitleLineShort} />
-        <View style={styles.skeletonPriceSm} />
-        <View style={styles.skeletonPriceLg} />
-        <View style={styles.skeletonButton} />
+        <View style={[styles.skeletonTitleLine, { backgroundColor: colors.border }]} />
+        <View style={[styles.skeletonTitleLineShort, { backgroundColor: colors.border }]} />
+        <View style={[styles.skeletonPriceSm, { backgroundColor: colors.border }]} />
+        <View style={[styles.skeletonPriceLg, { backgroundColor: colors.border }]} />
+        <View style={[styles.skeletonButton, { backgroundColor: colors.border }]} />
       </View>
     </Animated.View>
   );
@@ -87,6 +89,7 @@ export default function OfferDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: offer, isLoading, isError, refetch } = useOffer(id);
+  const { colors } = useAppTheme();
 
   const original = offer ? Number(offer.originalPrice) : 0;
   const discounted = offer ? Number(offer.discountedPrice) : 0;
@@ -139,19 +142,19 @@ export default function OfferDetailScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <Stack.Screen options={{ headerShown: false }} />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: colors.primary }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.surface} />
+          <Ionicons name="arrow-back" size={24} color={colors.surface} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>
+        <Text style={[styles.headerTitle, { color: colors.surface }]} numberOfLines={1}>
           {offer?.title ?? 'Detalhes da oferta'}
         </Text>
         {offer && !isExpired && (
           <TouchableOpacity onPress={handleShare} style={styles.shareButton}>
-            <Ionicons name="share-social-outline" size={24} color={theme.colors.surface} />
+            <Ionicons name="share-social-outline" size={24} color={colors.surface} />
           </TouchableOpacity>
         )}
       </View>
@@ -174,7 +177,7 @@ export default function OfferDetailScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.imageContainer}>
+          <View style={[styles.imageContainer, { backgroundColor: colors.surface }]}>
             {offer.imageUrl ? (
               <Image
                 source={{ uri: offer.imageUrl }}
@@ -190,20 +193,20 @@ export default function OfferDetailScreen() {
 
           <View style={styles.bodyContainer}>
             <View style={styles.badgesRow}>
-              <View style={styles.categoryBadge}>
-                <Text style={styles.categoryBadgeText}>
+              <View style={[styles.categoryBadge, { backgroundColor: colors.primary }]}>
+                <Text style={[styles.categoryBadgeText, { color: colors.surface }]}>
                   {CATEGORY_LABEL[offer.category]}
                 </Text>
               </View>
               {STORE_LABEL[offer.store] !== '' && (
-                <View style={styles.storeBadge}>
-                  <Text style={styles.storeBadgeText}>
+                <View style={[styles.storeBadge, { backgroundColor: colors.border }]}>
+                  <Text style={[styles.storeBadgeText, { color: colors.text }]}>
                     {STORE_LABEL[offer.store]}
                   </Text>
                 </View>
               )}
               {discount > 0 && (
-                <View style={styles.discountBadge}>
+                <View style={[styles.discountBadge, { backgroundColor: colors.accent }]}>
                   <Text style={styles.discountBadgeText}>-{discount}%</Text>
                 </View>
               )}
@@ -213,32 +216,32 @@ export default function OfferDetailScreen() {
                   <Text style={styles.expiryBadgeText}>Expirada</Text>
                 </View>
               ) : expiryLabel ? (
-                <View style={[styles.expiryBadge, isUrgent && styles.expiryBadgeUrgent]}>
+                <View style={[styles.expiryBadge, { backgroundColor: colors.primary }, isUrgent && styles.expiryBadgeUrgent]}>
                   <Ionicons
                     name="time-outline"
                     size={11}
-                    color={isUrgent ? '#FFFFFF' : theme.colors.surface}
+                    color={isUrgent ? '#FFFFFF' : colors.surface}
                   />
                   <Text style={styles.expiryBadgeText}>{expiryLabel}</Text>
                 </View>
               ) : null}
             </View>
 
-            <Text style={styles.title}>{offer.title}</Text>
+            <Text style={[styles.title, { color: colors.text }]}>{offer.title}</Text>
 
             <View style={styles.priceContainer}>
               {original > 0 && (
-                <Text style={styles.originalPrice}>
+                <Text style={[styles.originalPrice, { color: colors.textMuted }]}>
                   De R$ {formatPrice(original)}
                 </Text>
               )}
-              <Text style={styles.discountedPrice}>
+              <Text style={[styles.discountedPrice, { color: colors.success }]}>
                 R$ {formatPrice(discounted)}
               </Text>
             </View>
 
             {!!offer.description && (
-              <Text style={styles.description}>{offer.description}</Text>
+              <Text style={[styles.description, { color: colors.textMuted }]}>{offer.description}</Text>
             )}
 
             {!!offer.link && (
@@ -257,18 +260,18 @@ export default function OfferDetailScreen() {
                     </TouchableOpacity>
                   )}
                   <TouchableOpacity
-                    style={[styles.ctaButton, styles.ctaButtonDisabled]}
+                    style={[styles.ctaButton, { backgroundColor: colors.border }, styles.ctaButtonDisabled]}
                     disabled
                     activeOpacity={1}
                   >
-                    <Text style={[styles.ctaButtonText, styles.ctaButtonDisabledText]}>
+                    <Text style={[styles.ctaButtonText, { color: colors.textMuted }]}>
                       Oferta Expirada
                     </Text>
                   </TouchableOpacity>
                 </>
               ) : offer.couponCode ? (
                 <TouchableOpacity
-                  style={styles.couponButton}
+                  style={[styles.couponButton, { backgroundColor: colors.accent }]}
                   onPress={handleCouponAndGo}
                   activeOpacity={0.85}
                 >
@@ -279,11 +282,11 @@ export default function OfferDetailScreen() {
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
-                  style={styles.ctaButton}
+                  style={[styles.ctaButton, { backgroundColor: colors.primary }]}
                   onPress={handleViewOffer}
                   activeOpacity={0.85}
                 >
-                  <Text style={styles.ctaButtonText}>Ver oferta</Text>
+                  <Text style={[styles.ctaButtonText, { color: colors.surface }]}>Ver oferta</Text>
                 </TouchableOpacity>
               )
             )}
@@ -297,10 +300,8 @@ export default function OfferDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: theme.colors.primary,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.md,
     flexDirection: 'row',
@@ -310,7 +311,6 @@ const styles = StyleSheet.create({
     marginRight: theme.spacing.md,
   },
   headerTitle: {
-    color: theme.colors.surface,
     fontSize: 18,
     fontWeight: '600',
     flex: 1,
@@ -324,9 +324,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: theme.spacing.xl,
   },
-  imageContainer: {
-    backgroundColor: theme.colors.surface,
-  },
+  imageContainer: {},
   image: {
     width: '100%',
     height: 300,
@@ -351,29 +349,24 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   categoryBadge: {
-    backgroundColor: theme.colors.primary,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.borderRadius.full,
   },
   categoryBadgeText: {
-    color: theme.colors.surface,
     fontSize: 12,
     fontWeight: '500',
   },
   storeBadge: {
-    backgroundColor: theme.colors.border,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.borderRadius.full,
   },
   storeBadgeText: {
-    color: theme.colors.text,
     fontSize: 12,
     fontWeight: '500',
   },
   discountBadge: {
-    backgroundColor: theme.colors.accent,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.borderRadius.full,
@@ -387,7 +380,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: theme.colors.primary,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.borderRadius.full,
@@ -396,12 +388,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#DC2626',
   },
   expiryBadgeText: {
-    color: theme.colors.surface,
+    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '500',
   },
   title: {
-    color: theme.colors.text,
     fontSize: 18,
     fontWeight: '600',
     lineHeight: 26,
@@ -411,31 +402,26 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   originalPrice: {
-    color: theme.colors.textMuted,
     fontSize: 14,
     textDecorationLine: 'line-through',
     marginBottom: theme.spacing.xs,
   },
   discountedPrice: {
-    color: theme.colors.success,
     fontSize: 28,
     fontWeight: 'bold',
   },
   description: {
-    color: theme.colors.textMuted,
     fontSize: 14,
     lineHeight: 22,
     marginBottom: theme.spacing.lg,
   },
   ctaButton: {
-    backgroundColor: theme.colors.primary,
     paddingVertical: theme.spacing.md,
     borderRadius: theme.borderRadius.md,
     alignItems: 'center',
     marginTop: theme.spacing.sm,
   },
   ctaButtonText: {
-    color: theme.colors.surface,
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -444,7 +430,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: theme.spacing.sm,
-    backgroundColor: theme.colors.accent,
     paddingVertical: theme.spacing.md,
     borderRadius: theme.borderRadius.md,
     marginTop: theme.spacing.sm,
@@ -461,7 +446,6 @@ const styles = StyleSheet.create({
   skeletonImage: {
     width: '100%',
     height: 300,
-    backgroundColor: '#E2E8F0',
   },
   skeletonContent: {
     padding: theme.spacing.md,
@@ -475,46 +459,36 @@ const styles = StyleSheet.create({
     width: 64,
     height: 24,
     borderRadius: theme.borderRadius.full,
-    backgroundColor: '#E2E8F0',
   },
   skeletonTitleLine: {
     height: 18,
     borderRadius: theme.borderRadius.sm,
-    backgroundColor: '#E2E8F0',
     marginBottom: theme.spacing.sm,
   },
   skeletonTitleLineShort: {
     height: 18,
     width: '60%',
     borderRadius: theme.borderRadius.sm,
-    backgroundColor: '#E2E8F0',
     marginBottom: theme.spacing.md,
   },
   skeletonPriceSm: {
     height: 14,
     width: 100,
     borderRadius: theme.borderRadius.sm,
-    backgroundColor: '#E2E8F0',
     marginBottom: theme.spacing.sm,
   },
   skeletonPriceLg: {
     height: 32,
     width: 160,
     borderRadius: theme.borderRadius.sm,
-    backgroundColor: '#E2E8F0',
     marginBottom: theme.spacing.lg,
   },
   skeletonButton: {
     height: 48,
     borderRadius: theme.borderRadius.md,
-    backgroundColor: '#E2E8F0',
     marginTop: theme.spacing.sm,
   },
   ctaButtonDisabled: {
-    backgroundColor: theme.colors.border,
     opacity: 0.5,
-  },
-  ctaButtonDisabledText: {
-    color: theme.colors.textMuted,
   },
 });

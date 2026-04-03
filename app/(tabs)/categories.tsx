@@ -2,16 +2,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppTheme } from '../../contexts/ThemeContext';
 import { theme } from '../../constants/theme';
 import { CATEGORIES } from '../../constants/categories';
 
 export default function CategoriesScreen() {
   const router = useRouter();
+  const { colors } = useAppTheme();
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Categorias</Text>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Categorias</Text>
       </View>
       <FlatList
         data={CATEGORIES}
@@ -21,7 +23,7 @@ export default function CategoriesScreen() {
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={styles.card}
+            style={[styles.card, { backgroundColor: colors.surface }]}
             activeOpacity={0.75}
             onPress={() => router.push(`/category/${item.slug}`)}
           >
@@ -29,10 +31,10 @@ export default function CategoriesScreen() {
               <Ionicons
                 name={item.icon as React.ComponentProps<typeof Ionicons>['name']}
                 size={36}
-                color={theme.colors.primary}
+                color={colors.primary}
               />
             </View>
-            <Text style={styles.cardLabel}>{item.label}</Text>
+            <Text style={[styles.cardLabel, { color: colors.text }]}>{item.label}</Text>
           </TouchableOpacity>
         )}
       />
@@ -43,19 +45,15 @@ export default function CategoriesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
   header: {
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.md,
-    backgroundColor: theme.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
   },
   headerTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: theme.colors.text,
   },
   listContent: {
     padding: theme.spacing.md,
@@ -66,7 +64,6 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    backgroundColor: theme.colors.surface,
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.lg,
     alignItems: 'center',
@@ -88,7 +85,6 @@ const styles = StyleSheet.create({
   cardLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: theme.colors.text,
     textAlign: 'center',
   },
 });

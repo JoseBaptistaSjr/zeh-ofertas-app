@@ -6,6 +6,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { OfferCard } from '../../components/OfferCard';
 import { OfferCardSkeleton } from '../../components/OfferCardSkeleton';
 import { CATEGORY_META } from '../../constants/categories';
+import { useAppTheme } from '../../contexts/ThemeContext';
 import { theme } from '../../constants/theme';
 import { useOffersByCategory } from '../../hooks/useOffersByCategory';
 import { IOffer } from '../../services/api';
@@ -13,6 +14,7 @@ import { IOffer } from '../../services/api';
 export default function CategoryScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
+  const { colors } = useAppTheme();
 
   const category = slug as IOffer['category'];
   const meta = CATEGORY_META[category];
@@ -40,12 +42,12 @@ export default function CategoryScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.header}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton} hitSlop={8}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{meta?.label ?? slug}</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>{meta?.label ?? slug}</Text>
         <View style={styles.backButton} />
       </View>
 
@@ -93,7 +95,6 @@ export default function CategoryScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -101,9 +102,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.md,
-    backgroundColor: theme.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
   },
   backButton: {
     width: 36,
@@ -112,7 +111,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: theme.colors.text,
   },
   listContent: {
     padding: theme.spacing.sm,

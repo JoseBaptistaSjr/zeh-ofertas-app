@@ -14,6 +14,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { OfferCard } from '../../components/OfferCard';
 import { OfferCardSkeleton } from '../../components/OfferCardSkeleton';
 import { SearchBar } from '../../components/SearchBar';
+import { useAppTheme } from '../../contexts/ThemeContext';
 import { theme } from '../../constants/theme';
 import { useOffers } from '../../hooks/useOffers';
 import { IOffer } from '../../services/api';
@@ -22,6 +23,7 @@ export default function HomeScreen() {
   const [search, setSearch] = useState('');
   const netInfo = useNetInfo();
   const isOffline = netInfo.isConnected === false;
+  const { colors } = useAppTheme();
 
   const {
     data,
@@ -51,19 +53,19 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <Stack.Screen options={{ headerShown: false }} />
 
-      <View style={styles.searchWrapper}>
+      <View style={[styles.searchWrapper, { backgroundColor: colors.primary }]}>
         <View style={styles.headerBranding}>
-          <Ionicons name="pricetag" size={22} color={theme.colors.accent} />
-          <Text style={styles.headerTitle}>Ofertas do Zeh</Text>
+          <Ionicons name="pricetag" size={22} color={colors.accent} />
+          <Text style={[styles.headerTitle, { color: colors.surface }]}>Ofertas do Zeh</Text>
         </View>
         <SearchBar value={search} onChangeText={setSearch} />
       </View>
 
       {isOffline && offers.length > 0 && (
-        <View style={styles.offlineBanner}>
+        <View style={[styles.offlineBanner, { backgroundColor: colors.accent }]}>
           <Text style={styles.offlineBannerText}>
             Você está navegando offline. As ofertas podem estar desatualizadas.
           </Text>
@@ -118,7 +120,7 @@ export default function HomeScreen() {
           ListFooterComponent={
             isFetchingNextPage ? (
               <View style={styles.footer}>
-                <ActivityIndicator size="small" color={theme.colors.primary} />
+                <ActivityIndicator size="small" color={colors.primary} />
               </View>
             ) : null
           }
@@ -131,10 +133,8 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
   searchWrapper: {
-    backgroundColor: theme.colors.primary,
     paddingTop: theme.spacing.sm,
   },
   headerBranding: {
@@ -145,7 +145,6 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.sm,
   },
   headerTitle: {
-    color: theme.colors.surface,
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -166,7 +165,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   offlineBanner: {
-    backgroundColor: theme.colors.accent,
     paddingVertical: theme.spacing.sm,
     paddingHorizontal: theme.spacing.md,
   },

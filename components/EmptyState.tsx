@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAppTheme } from '../contexts/ThemeContext';
 import { theme } from '../constants/theme';
 
 interface IEmptyStateProps {
@@ -11,15 +12,21 @@ interface IEmptyStateProps {
 }
 
 export function EmptyState({ icon, title, message, buttonLabel, onButtonPress }: IEmptyStateProps) {
+  const { colors } = useAppTheme();
+
   return (
     <View style={styles.container}>
       <View style={styles.iconWrapper}>
-        <Ionicons name={icon} size={64} color={theme.colors.primary} />
+        <Ionicons name={icon} size={64} color={colors.primary} />
       </View>
-      <Text style={styles.title}>{title}</Text>
-      {!!message && <Text style={styles.message}>{message}</Text>}
+      <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+      {!!message && <Text style={[styles.message, { color: colors.textMuted }]}>{message}</Text>}
       {!!buttonLabel && !!onButtonPress && (
-        <TouchableOpacity style={styles.button} onPress={onButtonPress} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={[styles.button, { backgroundColor: colors.primary }]}
+          onPress={onButtonPress}
+          activeOpacity={0.8}
+        >
           <Text style={styles.buttonText}>{buttonLabel}</Text>
         </TouchableOpacity>
       )}
@@ -47,18 +54,15 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: theme.colors.text,
     textAlign: 'center',
   },
   message: {
     fontSize: 14,
-    color: theme.colors.textMuted,
     textAlign: 'center',
     lineHeight: 22,
   },
   button: {
     marginTop: theme.spacing.sm,
-    backgroundColor: theme.colors.primary,
     paddingHorizontal: theme.spacing.xl,
     paddingVertical: theme.spacing.sm + 2,
     borderRadius: theme.borderRadius.full,
