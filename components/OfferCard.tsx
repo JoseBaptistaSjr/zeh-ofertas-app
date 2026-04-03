@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAppTheme } from '../contexts/ThemeContext';
 import { theme } from '../constants/theme';
 import { IOffer } from '../services/api';
 
@@ -32,6 +33,7 @@ function formatPrice(value: number | string): string {
 
 export function OfferCard({ offer }: IOfferCardProps) {
   const router = useRouter();
+  const { colors } = useAppTheme();
   const original = Number(offer.originalPrice);
   const discounted = Number(offer.discountedPrice);
   const discount = original > 0 ? Math.round((1 - discounted / original) * 100) : 0;
@@ -42,7 +44,11 @@ export function OfferCard({ offer }: IOfferCardProps) {
   };
 
   return (
-    <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.7}>
+    <TouchableOpacity
+      style={[styles.card, { backgroundColor: colors.surface }]}
+      onPress={handlePress}
+      activeOpacity={0.7}
+    >
       <View style={styles.imageContainer}>
         {offer.imageUrl ? (
           <Image
@@ -56,31 +62,31 @@ export function OfferCard({ offer }: IOfferCardProps) {
           </View>
         )}
 
-        <View style={styles.categoryBadge}>
-          <Text style={styles.categoryBadgeText}>
+        <View style={[styles.categoryBadge, { backgroundColor: colors.primary }]}>
+          <Text style={[styles.categoryBadgeText, { color: colors.surface }]}>
             {CATEGORY_LABEL[offer.category]}
           </Text>
         </View>
 
         {discount > 0 && (
-          <View style={styles.discountBadge}>
+          <View style={[styles.discountBadge, { backgroundColor: colors.accent }]}>
             <Text style={styles.discountBadgeText}>-{discount}%</Text>
           </View>
         )}
       </View>
 
       <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={2}>
+        <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
           {offer.title}
         </Text>
 
         <View style={styles.priceContainer}>
-          <Text style={styles.originalPrice}>R$ {formatPrice(original)}</Text>
-          <Text style={styles.discountedPrice}>R$ {formatPrice(discounted)}</Text>
+          <Text style={[styles.originalPrice, { color: colors.textMuted }]}>R$ {formatPrice(original)}</Text>
+          <Text style={[styles.discountedPrice, { color: colors.success }]}>R$ {formatPrice(discounted)}</Text>
         </View>
 
         {!!offer.couponCode && (
-          <View style={styles.couponBadge}>
+          <View style={[styles.couponBadge, { borderColor: colors.accent }]}>
             <Ionicons name="ticket-outline" size={11} color="#92400E" />
             <Text style={styles.couponText} numberOfLines={1}>
               {offer.couponCode}
@@ -89,7 +95,7 @@ export function OfferCard({ offer }: IOfferCardProps) {
         )}
 
         {STORE_LABEL[offer.store] !== '' && (
-          <Text style={styles.store}>{STORE_LABEL[offer.store]}</Text>
+          <Text style={[styles.store, { color: colors.textMuted }]}>{STORE_LABEL[offer.store]}</Text>
         )}
       </View>
     </TouchableOpacity>
@@ -100,7 +106,6 @@ const styles = StyleSheet.create({
   card: {
     width: '48%',
     margin: theme.spacing.xs,
-    backgroundColor: theme.colors.surface,
     borderRadius: theme.borderRadius.md,
     overflow: 'hidden',
     elevation: 2,
@@ -130,13 +135,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: theme.spacing.sm,
     right: theme.spacing.sm,
-    backgroundColor: theme.colors.primary,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.borderRadius.full,
   },
   categoryBadgeText: {
-    color: theme.colors.surface,
     fontSize: 12,
     fontWeight: '500',
   },
@@ -144,7 +147,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: theme.spacing.sm,
     left: theme.spacing.sm,
-    backgroundColor: theme.colors.accent,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.borderRadius.full,
@@ -158,7 +160,6 @@ const styles = StyleSheet.create({
     padding: theme.spacing.sm,
   },
   title: {
-    color: theme.colors.text,
     fontSize: 14,
     fontWeight: '500',
     lineHeight: 18,
@@ -167,17 +168,14 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.sm,
   },
   originalPrice: {
-    color: theme.colors.textMuted,
     fontSize: 13,
     textDecorationLine: 'line-through',
   },
   discountedPrice: {
-    color: theme.colors.success,
     fontSize: 17,
     fontWeight: 'bold',
   },
   store: {
-    color: theme.colors.textMuted,
     fontSize: 13,
     marginTop: theme.spacing.xs,
   },
@@ -192,7 +190,6 @@ const styles = StyleSheet.create({
     borderRadius: theme.borderRadius.sm,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: theme.colors.accent,
     backgroundColor: '#FEFCE8',
   },
   couponText: {

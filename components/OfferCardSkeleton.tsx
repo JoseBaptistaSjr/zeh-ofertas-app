@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
+import { useAppTheme } from '../contexts/ThemeContext';
 import { theme } from '../constants/theme';
 
 function SkeletonBox({ style }: { style: object }) {
   const opacity = useRef(new Animated.Value(1)).current;
+  const { colors } = useAppTheme();
 
   useEffect(() => {
     const pulse = Animated.loop(
@@ -16,12 +18,14 @@ function SkeletonBox({ style }: { style: object }) {
     return () => pulse.stop();
   }, [opacity]);
 
-  return <Animated.View style={[styles.bone, style, { opacity }]} />;
+  return <Animated.View style={[styles.bone, { backgroundColor: colors.border }, style, { opacity }]} />;
 }
 
 export function OfferCardSkeleton() {
+  const { colors } = useAppTheme();
+
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <SkeletonBox style={styles.image} />
       <View style={styles.content}>
         <SkeletonBox style={styles.titleLine1} />
@@ -40,7 +44,6 @@ const styles = StyleSheet.create({
   card: {
     width: '48%',
     margin: theme.spacing.xs,
-    backgroundColor: theme.colors.surface,
     borderRadius: theme.borderRadius.md,
     overflow: 'hidden',
     elevation: 2,
@@ -50,7 +53,6 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   bone: {
-    backgroundColor: '#E2E8F0',
     borderRadius: theme.borderRadius.sm,
   },
   image: {

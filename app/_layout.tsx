@@ -5,28 +5,46 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { EmptyState } from '../components/EmptyState';
-import { theme } from '../constants/theme';
+import { ThemeProvider, useAppTheme } from '../contexts/ThemeContext';
 
 // Prevent the splash screen from auto-hiding before the app is ready.
 SplashScreen.preventAutoHideAsync();
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
-    <View style={{ flex: 1 }}>
-      <EmptyState
-        icon="cloud-offline-outline"
-        title="Ops! Algo deu errado."
-        message={error.message || 'Ocorreu um erro inesperado.'}
-        buttonLabel="Tentar novamente"
-        onButtonPress={retry}
-      />
-    </View>
+    <ThemeProvider>
+      <View style={{ flex: 1 }}>
+        <EmptyState
+          icon="cloud-offline-outline"
+          title="Ops! Algo deu errado."
+          message={error.message || 'Ocorreu um erro inesperado.'}
+          buttonLabel="Tentar novamente"
+          onButtonPress={retry}
+        />
+      </View>
+    </ThemeProvider>
   );
 }
 
 // QueryClient created outside component so it's ready before the splash hides,
 // allowing TanStack Query to start prefetching during the splash screen.
 const queryClient = new QueryClient();
+
+function RootLayoutInner({ onLayout }: { onLayout: () => void }) {
+  const { colors, isDark } = useAppTheme();
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }} onLayout={onLayout}>
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: colors.background },
+          headerShown: false,
+        }}
+      />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+    </View>
+  );
+}
 
 export default function RootLayout() {
   const [appReady, setAppReady] = useState(false);
@@ -48,15 +66,9 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <View style={{ flex: 1 }} onLayout={onRootLayout}>
-        <Stack
-          screenOptions={{
-            contentStyle: { backgroundColor: theme.colors.background },
-            headerShown: false,
-          }}
-        />
-        <StatusBar style="dark" />
-      </View>
+      <ThemeProvider>
+        <RootLayoutInner onLayout={onRootLayout} />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

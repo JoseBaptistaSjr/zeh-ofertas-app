@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
+import { useAppTheme } from '../contexts/ThemeContext';
 import { theme } from '../constants/theme';
 
 interface ISearchBarProps {
@@ -11,6 +12,7 @@ interface ISearchBarProps {
 export function SearchBar({ onChangeText, value: valueProp }: ISearchBarProps) {
   const [value, setValue] = useState(valueProp ?? '');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { colors } = useAppTheme();
 
   // Sync internal state when parent clears the value
   const prevPropRef = useRef(valueProp);
@@ -31,12 +33,12 @@ export function SearchBar({ onChangeText, value: valueProp }: ISearchBarProps) {
   );
 
   return (
-    <View style={styles.container}>
-      <Ionicons name="search" size={18} color={theme.colors.textMuted} />
+    <View style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Ionicons name="search" size={18} color={colors.textMuted} />
       <TextInput
-        style={styles.input}
+        style={[styles.input, { color: colors.text }]}
         placeholder="Buscar ofertas..."
-        placeholderTextColor={theme.colors.textMuted}
+        placeholderTextColor={colors.textMuted}
         value={value}
         onChangeText={handleChange}
       />
@@ -48,19 +50,16 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.surface,
     borderRadius: theme.borderRadius.lg,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
     marginHorizontal: theme.spacing.md,
     marginBottom: theme.spacing.md,
     borderWidth: 1,
-    borderColor: theme.colors.border,
   },
   input: {
     flex: 1,
     marginLeft: theme.spacing.sm,
-    color: theme.colors.text,
     fontSize: 14,
   },
 });

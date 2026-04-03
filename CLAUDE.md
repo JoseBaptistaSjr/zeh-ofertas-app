@@ -76,13 +76,18 @@ components/
 
 hooks/
 ├── useOffers.ts           ← TanStack Query para listagem ✅
-└── useOffer.ts            ← TanStack Query para detalhe
+├── useOffer.ts            ← TanStack Query para detalhe ✅
+├── useOffersByCategory.ts ← TanStack Query por categoria ✅
+└── useTheme.ts            ← Lê preferência de tema (AsyncStorage + useColorScheme) ✅
+
+contexts/
+└── ThemeContext.tsx        ← ThemeProvider + useAppTheme hook ✅
 
 services/
 └── api.ts                 ← Instância do Axios + funções de API ✅
 
 constants/
-└── theme.ts               ← Cores, espaçamentos e tipografia ✅
+└── theme.ts               ← Cores light/dark, espaçamentos e tipografia ✅
 ```
 
 ---
