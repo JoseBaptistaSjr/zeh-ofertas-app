@@ -21,8 +21,17 @@ import { useFeaturedOffers } from '../../hooks/useFeaturedOffers';
 import { useOffers } from '../../hooks/useOffers';
 import { IOffer } from '../../services/api';
 
+function formatLastUpdated(date: Date): string {
+  const diffMin = Math.floor((new Date().getTime() - date.getTime()) / 60000);
+  if (diffMin < 1) return 'Atualizado agora';
+  if (diffMin === 1) return 'Atualizado há 1 min';
+  if (diffMin < 60) return `Atualizado há ${diffMin} min`;
+  return `Atualizado às ${date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+}
+
 export default function HomeScreen() {
   const [search, setSearch] = useState('');
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const netInfo = useNetInfo();
   const isOffline = netInfo.isConnected === false;
   const { colors } = useAppTheme();
@@ -45,9 +54,10 @@ export default function HomeScreen() {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const handleRefresh = useCallback(() => {
+  const handleRefresh = useCallback(async () => {
     if (isOffline) return;
-    refetch();
+    await refetch();
+    setLastUpdated(new Date());
   }, [isOffline, refetch]);
 
   const renderItem = useCallback(
@@ -106,9 +116,14 @@ export default function HomeScreen() {
           columnWrapperStyle={styles.columnWrapper}
           contentContainerStyle={styles.listContent}
           ListHeaderComponent={
-            featuredOffers && featuredOffers.length > 0 ? (
-              <FeaturedBanner offers={featuredOffers} />
-            ) : null
+            <>
+              {featuredOffers && featuredOffers.length > 0 && (
+                <FeaturedBanner offers={featuredOffers} />
+              )}
+              <Text style={[styles.lastUpdated, { color: colors.textMuted }]}>
+                {formatLastUpdated(lastUpdated)}
+              </Text>
+            </>
           }
           refreshing={isRefetching && !isFetchingNextPage}
           onRefresh={handleRefresh}
@@ -181,5 +196,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: 'center',
     fontWeight: '500',
+  },
+  lastUpdated: {
+    fontSize: 12,
+    textAlign: 'right',
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
   },
 });
