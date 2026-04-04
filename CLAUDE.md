@@ -69,15 +69,17 @@ app/
 └── _layout.tsx            ← Root layout ✅
 
 components/
-├── OfferCard.tsx          ← Card de oferta ✅ criado
-├── CategoryFilter.tsx     ← Filtro de categorias
-├── SearchBar.tsx          ← Barra de busca ✅ criado
-└── PriceTag.tsx           ← Exibição de preço
+├── OfferCard.tsx          ← Card de oferta ✅
+├── FeaturedBanner.tsx     ← Carrossel horizontal de destaques ✅
+├── SearchBar.tsx          ← Barra de busca ✅
+├── EmptyState.tsx         ← Estado vazio reutilizável ✅
+└── OfferCardSkeleton.tsx  ← Skeleton de loading ✅
 
 hooks/
 ├── useOffers.ts           ← TanStack Query para listagem ✅
 ├── useOffer.ts            ← TanStack Query para detalhe ✅
 ├── useOffersByCategory.ts ← TanStack Query por categoria ✅
+├── useFeaturedOffers.ts   ← useQuery para destaques (isFeatured=true, sem paginação) ✅
 └── useTheme.ts            ← Lê preferência de tema (AsyncStorage + useColorScheme) ✅
 
 contexts/
