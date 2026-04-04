@@ -11,11 +11,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '../../components/EmptyState';
+import { FeaturedBanner } from '../../components/FeaturedBanner';
 import { OfferCard } from '../../components/OfferCard';
 import { OfferCardSkeleton } from '../../components/OfferCardSkeleton';
 import { SearchBar } from '../../components/SearchBar';
 import { useAppTheme } from '../../contexts/ThemeContext';
 import { theme } from '../../constants/theme';
+import { useFeaturedOffers } from '../../hooks/useFeaturedOffers';
 import { useOffers } from '../../hooks/useOffers';
 import { IOffer } from '../../services/api';
 
@@ -24,6 +26,7 @@ export default function HomeScreen() {
   const netInfo = useNetInfo();
   const isOffline = netInfo.isConnected === false;
   const { colors } = useAppTheme();
+  const { data: featuredOffers } = useFeaturedOffers();
 
   const {
     data,
@@ -102,6 +105,11 @@ export default function HomeScreen() {
           numColumns={2}
           columnWrapperStyle={styles.columnWrapper}
           contentContainerStyle={styles.listContent}
+          ListHeaderComponent={
+            featuredOffers && featuredOffers.length > 0 ? (
+              <FeaturedBanner offers={featuredOffers} />
+            ) : null
+          }
           refreshing={isRefetching && !isFetchingNextPage}
           onRefresh={handleRefresh}
           onEndReached={handleEndReached}

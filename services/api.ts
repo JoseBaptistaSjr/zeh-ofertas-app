@@ -40,6 +40,7 @@ export interface IOffersParams {
   category?: IOffer['category'];
   search?: string;
   orderByClicks?: 'asc' | 'desc';
+  isFeatured?: boolean;
 }
 
 export async function getOffers(params?: IOffersParams): Promise<IOffersResponse> {
