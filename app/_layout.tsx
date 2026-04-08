@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { EmptyState } from '../components/EmptyState';
-import { AuthProvider } from '../contexts/AuthContext';
+import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { ThemeProvider, useAppTheme } from '../contexts/ThemeContext';
 
 // Prevent the splash screen from auto-hiding before the app is ready.
@@ -33,6 +33,11 @@ const queryClient = new QueryClient();
 
 function RootLayoutInner({ onLayout }: { onLayout: () => void }) {
   const { colors, isDark } = useAppTheme();
+  const { isLoading } = useAuth();
+
+  if (isLoading) {
+    return <View style={{ flex: 1, backgroundColor: colors.background }} onLayout={onLayout} />;
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }} onLayout={onLayout}>
@@ -41,7 +46,10 @@ function RootLayoutInner({ onLayout }: { onLayout: () => void }) {
           contentStyle: { backgroundColor: colors.background },
           headerShown: false,
         }}
-      />
+      >
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+      </Stack>
       <StatusBar style={isDark ? 'light' : 'dark'} />
     </View>
   );

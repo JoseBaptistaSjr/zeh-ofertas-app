@@ -1,11 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../../contexts/AuthContext';
 import { useAppTheme } from '../../contexts/ThemeContext';
+import { theme } from '../../constants/theme';
 import { ThemeMode } from '../../hooks/useTheme';
 
 export default function SettingsScreen() {
+  const router = useRouter();
   const { colors, mode, setThemeMode } = useAppTheme();
+  const { user, isAuthenticated, signOut } = useAuth();
 
   const options: { label: string; value: ThemeMode; icon: string }[] = [
     { label: 'Claro', value: 'light', icon: 'sunny-outline' },
@@ -20,7 +25,31 @@ export default function SettingsScreen() {
       </View>
 
       <View style={styles.body}>
-        <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Aparência</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Conta</Text>
+
+        {isAuthenticated ? (
+          <View style={[styles.profileCard, { backgroundColor: colors.surface }]}>
+            <Ionicons name="person-circle" size={40} color={colors.primary} />
+            <View style={styles.profileInfo}>
+              <Text style={[styles.profileName, { color: colors.text }]}>{user?.name || 'Usuário'}</Text>
+              <Text style={[styles.profileEmail, { color: colors.textMuted }]}>{user?.email}</Text>
+            </View>
+            <Pressable onPress={signOut} style={styles.signOutBtn}>
+              <Text style={[styles.signOutText, { color: '#E53E3E' }]}>Sair</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <Pressable
+            style={[styles.loginPrompt, { backgroundColor: colors.surface }]}
+            onPress={() => router.push('/(auth)/login')}
+          >
+            <Ionicons name="log-in-outline" size={24} color={colors.primary} />
+            <Text style={[styles.loginPromptText, { color: colors.text }]}>Entrar ou criar conta</Text>
+            <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+          </Pressable>
+        )}
+
+        <Text style={[styles.sectionTitle, { color: colors.textMuted, marginTop: theme.spacing.lg }]}>Aparência</Text>
 
         <View style={[styles.optionsCard, { backgroundColor: colors.surface }]}>
           {options.map((opt, index) => (
@@ -63,6 +92,43 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 8,
+  },
+  profileCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
+  },
+  profileInfo: {
+    flex: 1,
+  },
+  profileName: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  profileEmail: {
+    fontSize: 13,
+    marginTop: 2,
+  },
+  signOutBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  signOutText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  loginPrompt: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
+  },
+  loginPromptText: {
+    flex: 1,
+    fontSize: 16,
   },
   optionsCard: {
     borderRadius: 12,

@@ -16,7 +16,7 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 - **Estado/Cache:** TanStack Query (React Query)
 - **HTTP:** Axios
 - **Plataforma:** Android (foco) + iOS
-- **Fase atual:** Tela Home implementada — listagem de ofertas com busca e paginação infinita
+- **Fase atual:** Autenticação implementada — login, registro, AuthContext com SecureStore, fluxo de navegação auth/tabs
 
 ---
 
@@ -60,13 +60,20 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 
 ```
 app/
+├── (auth)/
+│   ├── _layout.tsx        ← Redireciona para tabs se autenticado ✅
+│   ├── login.tsx          ← Tela de login ✅
+│   └── register.tsx       ← Tela de registro ✅
 ├── (tabs)/
-│   ├── index.tsx          ← Home (listagem de ofertas) ✅ implementada
-│   ├── categories.tsx     ← Filtro por categorias
+│   ├── index.tsx          ← Home (listagem de ofertas) ✅
+│   ├── categories.tsx     ← Filtro por categorias ✅
+│   ├── settings.tsx       ← Ajustes + perfil de conta ✅
 │   └── _layout.tsx        ← Tab navigation ✅
 ├── offer/
-│   └── [id].tsx           ← Detalhe da oferta (placeholder) ✅
-└── _layout.tsx            ← Root layout ✅
+│   └── [id].tsx           ← Detalhe da oferta ✅
+├── category/
+│   └── [slug].tsx         ← Ofertas por categoria ✅
+└── _layout.tsx            ← Root layout (AuthProvider + ThemeProvider) ✅
 
 components/
 ├── OfferCard.tsx          ← Card de oferta ✅
