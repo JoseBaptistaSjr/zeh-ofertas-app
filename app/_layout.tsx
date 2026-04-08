@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { EmptyState } from '../components/EmptyState';
+import { AuthProvider } from '../contexts/AuthContext';
 import { ThemeProvider, useAppTheme } from '../contexts/ThemeContext';
 
 // Prevent the splash screen from auto-hiding before the app is ready.
@@ -66,9 +67,11 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <RootLayoutInner onLayout={onRootLayout} />
-      </ThemeProvider>
+      <AuthProvider>
+        <ThemeProvider>
+          <RootLayoutInner onLayout={onRootLayout} />
+        </ThemeProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
