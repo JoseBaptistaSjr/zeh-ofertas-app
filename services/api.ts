@@ -7,6 +7,21 @@ const api = axios.create({
   baseURL: __DEV__ ? DEV_API_URL : PROD_API_URL,
 });
 
+// Token em memória (setado pelo AuthContext)
+let authToken: string | null = null;
+
+export function setApiToken(token: string | null): void {
+  authToken = token;
+}
+
+// Interceptor — injeta Bearer token em todas as requests
+api.interceptors.request.use((config) => {
+  if (authToken) {
+    config.headers.Authorization = `Bearer ${authToken}`;
+  }
+  return config;
+});
+
 export interface IOffer {
   id: string;
   title: string;
@@ -41,6 +56,38 @@ export interface IOffersParams {
   search?: string;
   orderByClicks?: 'asc' | 'desc';
   isFeatured?: boolean;
+}
+
+export interface ILoginData {
+  email: string;
+  password: string;
+}
+
+export interface IRegisterData {
+  email: string;
+  password: string;
+  name?: string;
+}
+
+export interface IUser {
+  id: string;
+  email: string;
+  name: string | null;
+}
+
+export async function loginUser(credentials: ILoginData): Promise<{ accessToken: string }> {
+  const { data } = await api.post<{ accessToken: string }>('/auth/login', credentials);
+  return data;
+}
+
+export async function registerUser(userData: IRegisterData): Promise<{ accessToken: string }> {
+  const { data } = await api.post<{ accessToken: string }>('/auth/register', userData);
+  return data;
+}
+
+export async function getMe(): Promise<IUser> {
+  const { data } = await api.get<IUser>('/auth/me');
+  return data;
 }
 
 export async function getOffers(params?: IOffersParams): Promise<IOffersResponse> {

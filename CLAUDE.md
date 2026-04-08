@@ -83,7 +83,8 @@ hooks/
 └── useTheme.ts            ← Lê preferência de tema (AsyncStorage + useColorScheme) ✅
 
 contexts/
-└── ThemeContext.tsx        ← ThemeProvider + useAppTheme hook ✅
+├── ThemeContext.tsx        ← ThemeProvider + useAppTheme hook ✅
+└── AuthContext.tsx         ← AuthProvider + useAuth hook (SecureStore + Bearer token) ✅
 
 services/
 └── api.ts                 ← Instância do Axios + funções de API ✅

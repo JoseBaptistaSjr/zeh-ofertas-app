@@ -16,7 +16,8 @@
     },
     "plugins": [
       "expo-router",
-      "expo-dev-client"
+      "expo-dev-client",
+      "expo-secure-store"
     ],
     "android": {
       "package": "com.zehofertashub.app",
