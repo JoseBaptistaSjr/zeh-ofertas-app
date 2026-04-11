@@ -16,7 +16,7 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 - **Estado/Cache:** TanStack Query (React Query)
 - **HTTP:** Axios
 - **Plataforma:** Android (foco) + iOS
-- **Fase atual:** Wishlist implementada — favoritos com toggle otimista, WishlistContext, tab dedicada
+- **Fase atual:** Chips de filtro por categoria implementados na Home — ScrollView horizontal com refetch automático via queryKey
 
 ---
 
@@ -81,7 +81,8 @@ components/
 ├── FeaturedBanner.tsx     ← Carrossel horizontal de destaques ✅
 ├── SearchBar.tsx          ← Barra de busca ✅
 ├── EmptyState.tsx         ← Estado vazio reutilizável ✅
-└── OfferCardSkeleton.tsx  ← Skeleton de loading ✅
+├── OfferCardSkeleton.tsx  ← Skeleton de loading ✅
+└── CategoryChip.tsx       ← Chip de filtro por categoria ✅
 
 hooks/
 ├── useOffers.ts           ← TanStack Query para listagem ✅

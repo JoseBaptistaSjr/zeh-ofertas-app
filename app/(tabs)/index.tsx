@@ -5,11 +5,13 @@ import { useNetInfo } from '@react-native-community/netinfo';
 import {
   ActivityIndicator,
   FlatList,
+  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CategoryChip } from '../../components/CategoryChip';
 import { EmptyState } from '../../components/EmptyState';
 import { FeaturedBanner } from '../../components/FeaturedBanner';
 import { OfferCard } from '../../components/OfferCard';
@@ -21,6 +23,18 @@ import { useFeaturedOffers } from '../../hooks/useFeaturedOffers';
 import { useOffers } from '../../hooks/useOffers';
 import { IOffer } from '../../services/api';
 
+const CATEGORY_FILTERS = [
+  { label: '🔥 Todas', value: '' },
+  { label: '💻 Tech', value: 'TECH' },
+  { label: '📱 Celulares', value: 'SMARTPHONES' },
+  { label: '🎧 Áudio', value: 'AUDIO' },
+  { label: '🏠 Casa', value: 'HOME' },
+  { label: '💄 Beleza', value: 'BEAUTY' },
+  { label: '📦 Outros', value: 'OTHER' },
+] as const;
+
+type CategoryValue = (typeof CATEGORY_FILTERS)[number]['value'];
+
 function formatLastUpdated(date: Date): string {
   const diffMin = Math.floor((new Date().getTime() - date.getTime()) / 60000);
   if (diffMin < 1) return 'Atualizado agora';
@@ -31,6 +45,7 @@ function formatLastUpdated(date: Date): string {
 
 export default function HomeScreen() {
   const [search, setSearch] = useState('');
+  const [activeCategory, setActiveCategory] = useState<CategoryValue>('');
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const netInfo = useNetInfo();
   const isOffline = netInfo.isConnected === false;
@@ -46,13 +61,20 @@ export default function HomeScreen() {
     refetch,
     isRefetching,
     isError,
-  } = useOffers({ search: search.length >= 3 ? search : undefined });
+  } = useOffers({
+    search: search.length >= 3 ? search : undefined,
+    category: activeCategory || undefined,
+  });
 
   const offers = data?.pages.flatMap((page) => page.data) ?? [];
 
   const handleEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const handleCategoryChange = useCallback((value: CategoryValue) => {
+    setActiveCategory(value);
+  }, []);
 
   const handleRefresh = useCallback(async () => {
     if (isOffline) return;
@@ -123,6 +145,21 @@ export default function HomeScreen() {
               <Text style={[styles.lastUpdated, { color: colors.textMuted }]}>
                 {formatLastUpdated(lastUpdated)}
               </Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.chipsContainer}
+                style={styles.chipsScroll}
+              >
+                {CATEGORY_FILTERS.map(filter => (
+                  <CategoryChip
+                    key={filter.value}
+                    label={filter.label}
+                    isActive={activeCategory === filter.value}
+                    onPress={() => handleCategoryChange(filter.value)}
+                  />
+                ))}
+              </ScrollView>
             </>
           }
           refreshing={isRefetching && !isFetchingNextPage}
@@ -202,5 +239,13 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.xs,
+  },
+  chipsScroll: {
+    flexGrow: 0,
+  },
+  chipsContainer: {
+    paddingHorizontal: theme.spacing.md,
+    paddingBottom: theme.spacing.sm,
+    gap: theme.spacing.sm,
   },
 });
