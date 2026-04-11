@@ -7,9 +7,12 @@ import { theme } from '../constants/theme';
 interface ISearchBarProps {
   onChangeText: (text: string) => void;
   value?: string;
+  onFocus?: () => void;
+  onBlur?: () => void;
+  onSubmit?: (term: string) => void;
 }
 
-export function SearchBar({ onChangeText, value: valueProp }: ISearchBarProps) {
+export function SearchBar({ onChangeText, value: valueProp, onFocus, onBlur, onSubmit }: ISearchBarProps) {
   const [value, setValue] = useState(valueProp ?? '');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { colors } = useAppTheme();
@@ -41,6 +44,10 @@ export function SearchBar({ onChangeText, value: valueProp }: ISearchBarProps) {
         placeholderTextColor={colors.textMuted}
         value={value}
         onChangeText={handleChange}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onSubmitEditing={() => onSubmit?.(value)}
+        returnKeyType="search"
       />
     </View>
   );
