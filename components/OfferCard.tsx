@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
+import { useWishlist } from '../contexts/WishlistContext';
 import { theme } from '../constants/theme';
 import { IOffer } from '../services/api';
 
@@ -34,13 +36,24 @@ function formatPrice(value: number | string): string {
 export function OfferCard({ offer }: IOfferCardProps) {
   const router = useRouter();
   const { colors } = useAppTheme();
+  const { isAuthenticated } = useAuth();
+  const { isFavorite, toggleFavorite } = useWishlist();
   const original = Number(offer.originalPrice);
   const discounted = Number(offer.discountedPrice);
   const discount = original > 0 ? Math.round((1 - discounted / original) * 100) : 0;
+  const favorited = isFavorite(offer.id);
 
   const handlePress = () => {
     if (!offer.id) return;
     router.push(`/offer/${offer.id}`);
+  };
+
+  const handleFavorite = () => {
+    if (!isAuthenticated) {
+      router.push('/(auth)/login');
+      return;
+    }
+    toggleFavorite(offer.id);
   };
 
   return (
@@ -73,6 +86,19 @@ export function OfferCard({ offer }: IOfferCardProps) {
             <Text style={styles.discountBadgeText}>-{discount}%</Text>
           </View>
         )}
+
+        <Pressable
+          style={styles.heartButton}
+          onPress={handleFavorite}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        >
+          <Ionicons
+            name={favorited ? 'heart' : 'heart-outline'}
+            size={22}
+            color={favorited ? '#E53E3E' : '#FFFFFF'}
+            style={styles.heartIcon}
+          />
+        </Pressable>
       </View>
 
       <View style={styles.content}>
@@ -196,5 +222,19 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: '#92400E',
+  },
+  heartButton: {
+    position: 'absolute',
+    bottom: 8,
+    right: 8,
+    zIndex: 2,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    borderRadius: 9999,
+    padding: 6,
+  },
+  heartIcon: {
+    textShadowColor: 'rgba(0,0,0,0.3)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
 });

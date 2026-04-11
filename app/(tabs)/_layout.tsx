@@ -41,6 +41,15 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="wishlist"
+        options={{
+          title: 'Favoritos',
+          tabBarIcon: ({ focused, color }) => (
+            <Ionicons name={focused ? 'heart' : 'heart-outline'} size={26} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: 'Ajustes',

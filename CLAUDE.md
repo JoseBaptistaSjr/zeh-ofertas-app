@@ -16,7 +16,7 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 - **Estado/Cache:** TanStack Query (React Query)
 - **HTTP:** Axios
 - **Plataforma:** Android (foco) + iOS
-- **Fase atual:** Autenticação implementada — login, registro, AuthContext com SecureStore, fluxo de navegação auth/tabs
+- **Fase atual:** Wishlist implementada — favoritos com toggle otimista, WishlistContext, tab dedicada
 
 ---
 
@@ -67,6 +67,7 @@ app/
 ├── (tabs)/
 │   ├── index.tsx          ← Home (listagem de ofertas) ✅
 │   ├── categories.tsx     ← Filtro por categorias ✅
+│   ├── wishlist.tsx       ← Favoritos (requer auth) ✅
 │   ├── settings.tsx       ← Ajustes + perfil de conta ✅
 │   └── _layout.tsx        ← Tab navigation ✅
 ├── offer/
@@ -87,11 +88,13 @@ hooks/
 ├── useOffer.ts            ← TanStack Query para detalhe ✅
 ├── useOffersByCategory.ts ← TanStack Query por categoria ✅
 ├── useFeaturedOffers.ts   ← useQuery para destaques (isFeatured=true, sem paginação) ✅
+├── useWishlistOffers.ts   ← useQuery para ofertas favoritadas (enabled se autenticado) ✅
 └── useTheme.ts            ← Lê preferência de tema (AsyncStorage + useColorScheme) ✅
 
 contexts/
 ├── ThemeContext.tsx        ← ThemeProvider + useAppTheme hook ✅
-└── AuthContext.tsx         ← AuthProvider + useAuth hook (SecureStore + Bearer token) ✅
+├── AuthContext.tsx         ← AuthProvider + useAuth hook (SecureStore + Bearer token) ✅
+└── WishlistContext.tsx     ← WishlistProvider + useWishlist hook (toggle otimista) ✅
 
 services/
 └── api.ts                 ← Instância do Axios + funções de API ✅

@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { EmptyState } from '../components/EmptyState';
 import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { ThemeProvider, useAppTheme } from '../contexts/ThemeContext';
+import { WishlistProvider } from '../contexts/WishlistContext';
 
 // Prevent the splash screen from auto-hiding before the app is ready.
 SplashScreen.preventAutoHideAsync();
@@ -76,9 +77,11 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <ThemeProvider>
-          <RootLayoutInner onLayout={onRootLayout} />
-        </ThemeProvider>
+        <WishlistProvider>
+          <ThemeProvider>
+            <RootLayoutInner onLayout={onRootLayout} />
+          </ThemeProvider>
+        </WishlistProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
