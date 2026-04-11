@@ -103,3 +103,19 @@ export async function getOfferById(id: string): Promise<IOffer> {
 export async function trackOfferClick(id: string): Promise<void> {
   await api.get(`/offers/${id}/track`);
 }
+
+// ── Wishlist ──────────────────────────────────────────
+export async function toggleWishlist(offerId: string): Promise<{ isFavorite: boolean }> {
+  const { data } = await api.post<{ isFavorite: boolean }>(`/wishlist/${offerId}/toggle`);
+  return data;
+}
+
+export async function getWishlist(): Promise<IOffer[]> {
+  const { data } = await api.get<IOffer[]>('/wishlist');
+  return data;
+}
+
+export async function getWishlistIds(): Promise<string[]> {
+  const { data } = await api.get<{ ids: string[] }>('/wishlist/ids');
+  return data.ids;
+}
