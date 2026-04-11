@@ -5,6 +5,8 @@ import { useNetInfo } from '@react-native-community/netinfo';
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -21,6 +23,7 @@ import { useAppTheme } from '../../contexts/ThemeContext';
 import { theme } from '../../constants/theme';
 import { useFeaturedOffers } from '../../hooks/useFeaturedOffers';
 import { useOffers } from '../../hooks/useOffers';
+import { useSearchHistory } from '../../hooks/useSearchHistory';
 import { IOffer } from '../../services/api';
 
 const CATEGORY_FILTERS = [
@@ -46,7 +49,9 @@ function formatLastUpdated(date: Date): string {
 export default function HomeScreen() {
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<CategoryValue>('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const { history, addSearchTerm, removeSearchTerm, clearHistory } = useSearchHistory();
   const netInfo = useNetInfo();
   const isOffline = netInfo.isConnected === false;
   const { colors } = useAppTheme();
@@ -76,6 +81,29 @@ export default function HomeScreen() {
     setActiveCategory(value);
   }, []);
 
+  const handleSearchFocus = useCallback(() => {
+    setIsSearchFocused(true);
+  }, []);
+
+  const handleSearchBlur = useCallback(() => {
+    setTimeout(() => setIsSearchFocused(false), 200);
+  }, []);
+
+  const handleSearchSubmit = useCallback((term: string) => {
+    if (term.trim().length >= 3) {
+      addSearchTerm(term.trim());
+    }
+    Keyboard.dismiss();
+    setIsSearchFocused(false);
+  }, [addSearchTerm]);
+
+  const handleHistoryItemPress = useCallback((term: string) => {
+    setSearch(term);
+    addSearchTerm(term);
+    Keyboard.dismiss();
+    setIsSearchFocused(false);
+  }, [addSearchTerm]);
+
   const handleRefresh = useCallback(async () => {
     if (isOffline) return;
     await refetch();
@@ -96,7 +124,13 @@ export default function HomeScreen() {
           <Ionicons name="pricetag" size={22} color={colors.accent} />
           <Text style={[styles.headerTitle, { color: colors.surface }]}>Ofertas do Zeh</Text>
         </View>
-        <SearchBar value={search} onChangeText={setSearch} />
+        <SearchBar
+          value={search}
+          onChangeText={setSearch}
+          onFocus={handleSearchFocus}
+          onBlur={handleSearchBlur}
+          onSubmit={handleSearchSubmit}
+        />
       </View>
 
       {isOffline && offers.length > 0 && (
@@ -107,7 +141,35 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {isOffline && offers.length === 0 ? (
+      {isSearchFocused && history.length > 0 ? (
+        <View style={[styles.historyContainer, { backgroundColor: colors.background }]}>
+          <View style={styles.historyHeader}>
+            <Text style={[styles.historyTitle, { color: colors.textMuted }]}>Pesquisas recentes</Text>
+            <Pressable onPress={clearHistory} hitSlop={8}>
+              <Text style={[styles.historyClear, { color: colors.primary }]}>Limpar</Text>
+            </Pressable>
+          </View>
+
+          {history.map((term, index) => (
+            <Pressable
+              key={`${term}-${index}`}
+              style={[styles.historyItem, { borderBottomColor: colors.border }]}
+              onPress={() => handleHistoryItemPress(term)}
+            >
+              <Ionicons name="time-outline" size={16} color={colors.textMuted} />
+              <Text style={[styles.historyItemText, { color: colors.text }]} numberOfLines={1}>
+                {term}
+              </Text>
+              <Pressable
+                onPress={() => removeSearchTerm(term)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons name="close" size={18} color={colors.textMuted} />
+              </Pressable>
+            </Pressable>
+          ))}
+        </View>
+      ) : isOffline && offers.length === 0 ? (
         <EmptyState
           icon="cloud-offline-outline"
           title="Sem conexão"
@@ -247,5 +309,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     paddingBottom: theme.spacing.sm,
     gap: theme.spacing.sm,
+  },
+  historyContainer: {
+    flex: 1,
+    paddingHorizontal: theme.spacing.md,
+    paddingTop: theme.spacing.sm,
+  },
+  historyHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: theme.spacing.sm,
+  },
+  historyTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  historyClear: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  historyItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  historyItemText: {
+    flex: 1,
+    fontSize: 15,
   },
 });

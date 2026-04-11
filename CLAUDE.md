@@ -16,7 +16,7 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 - **Estado/Cache:** TanStack Query (React Query)
 - **HTTP:** Axios
 - **Plataforma:** Android (foco) + iOS
-- **Fase atual:** Chips de filtro por categoria implementados na Home — ScrollView horizontal com refetch automático via queryKey
+- **Fase atual:** Histórico de pesquisas implementado — AsyncStorage, dropdown sobrepõe conteúdo ao focar SearchBar
 
 ---
 
@@ -90,6 +90,7 @@ hooks/
 ├── useOffersByCategory.ts ← TanStack Query por categoria ✅
 ├── useFeaturedOffers.ts   ← useQuery para destaques (isFeatured=true, sem paginação) ✅
 ├── useWishlistOffers.ts   ← useQuery para ofertas favoritadas (enabled se autenticado) ✅
+├── useSearchHistory.ts    ← Histórico de buscas com AsyncStorage (max 10 itens) ✅
 └── useTheme.ts            ← Lê preferência de tema (AsyncStorage + useColorScheme) ✅
 
 contexts/
