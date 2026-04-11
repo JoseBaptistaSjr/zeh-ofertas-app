@@ -91,6 +91,29 @@ export default function OfferDetailScreen() {
   const { data: offer, isLoading, isError, refetch } = useOffer(id);
   const { colors } = useAppTheme();
 
+  const handleGoBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
+
+  if (!id) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <EmptyState
+          icon="alert-circle-outline"
+          title="Oferta não encontrada"
+          message="O link pode estar incorreto ou expirado"
+          buttonLabel="Ir para Home"
+          onButtonPress={() => router.replace('/')}
+        />
+      </SafeAreaView>
+    );
+  }
+
   const original = offer ? Number(offer.originalPrice) : 0;
   const discounted = offer ? Number(offer.discountedPrice) : 0;
   const discount = original > 0 ? Math.round((1 - discounted / original) * 100) : 0;
@@ -146,7 +169,7 @@ export default function OfferDetailScreen() {
       <Stack.Screen options={{ headerShown: false }} />
 
       <View style={[styles.header, { backgroundColor: colors.primary }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+        <TouchableOpacity onPress={handleGoBack} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={colors.surface} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.surface }]} numberOfLines={1}>
