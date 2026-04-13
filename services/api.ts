@@ -119,3 +119,8 @@ export async function getWishlistIds(): Promise<string[]> {
   const { data } = await api.get<{ ids: string[] }>('/wishlist/ids');
   return data.ids;
 }
+
+// ── Push Notifications ────────────────────────────────
+export async function updatePushToken(token: string): Promise<void> {
+  await api.patch('/auth/push-token', { token });
+}

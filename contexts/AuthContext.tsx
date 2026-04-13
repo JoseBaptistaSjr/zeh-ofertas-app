@@ -8,7 +8,9 @@ import {
   loginUser,
   registerUser,
   setApiToken,
+  updatePushToken,
 } from '../services/api';
+import { registerForPushNotificationsAsync } from '../services/pushNotifications';
 
 const TOKEN_KEY = 'auth_token';
 
@@ -26,6 +28,22 @@ const AuthContext = createContext<AuthContextData | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<IUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Envia push token quando autenticado
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    (async () => {
+      try {
+        const token = await registerForPushNotificationsAsync();
+        if (token) {
+          await updatePushToken(token);
+        }
+      } catch (err) {
+        console.error('[Push] Falha ao enviar token:', err);
+      }
+    })();
+  }, [isAuthenticated]);
 
   // Inicialização — tenta recuperar token salvo
   useEffect(() => {
