@@ -1,3 +1,4 @@
+import '../services/pushNotifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { ErrorBoundaryProps, Stack } from 'expo-router';

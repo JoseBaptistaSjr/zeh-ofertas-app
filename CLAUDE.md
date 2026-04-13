@@ -99,7 +99,8 @@ contexts/
 └── WishlistContext.tsx     ← WishlistProvider + useWishlist hook (toggle otimista) ✅
 
 services/
-└── api.ts                 ← Instância do Axios + funções de API ✅
+├── api.ts                 ← Instância do Axios + funções de API ✅
+└── pushNotifications.ts   ← Registro de push token + setNotificationHandler ✅
 
 constants/
 └── theme.ts               ← Cores light/dark, espaçamentos e tipografia ✅
