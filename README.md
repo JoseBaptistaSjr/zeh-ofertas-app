@@ -1,0 +1,210 @@
+# 📱 Ofertas do Zeh — App Mobile
+
+> Vitrine de ofertas e promoções para consumidores finais, com favoritos na nuvem, Dark Mode, Deep Linking e push notifications.
+
+![Expo](https://img.shields.io/badge/Expo-SDK_55-000020?logo=expo)
+![React Native](https://img.shields.io/badge/React_Native-0.83-61DAFB?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
+![TanStack Query](https://img.shields.io/badge/TanStack_Query-5-FF4154?logo=reactquery)
+
+<p align="center">
+  <img src="./assets/preview-home.png" width="200" />
+  <img src="./assets/preview-detail.png" width="200" />
+  <img src="./assets/preview-dark.png" width="200" />
+  <img src="./assets/preview-wishlist.png" width="200" />
+</p>
+
+---
+
+## 🎯 Sobre o App
+
+O **Ofertas do Zeh** é um app de vitrine de ofertas voltado ao consumidor final. O usuário navega promoções curadas, filtra por categoria, salva favoritos na nuvem e acessa o link de afiliado direto na loja (Shopee, Amazon, Mercado Livre).
+
+O app é parte de um ecossistema maior que inclui um backend NestJS com motor de automação para Instagram e dashboard administrativo.
+
+---
+
+## ⚙️ Destaques de Engenharia
+
+### UX & Performance
+- **Paginação infinita** com TanStack Query (useInfiniteQuery)
+- **Atualização Otimista** na Wishlist — coração muda instantaneamente, API sincroniza em background com rollback automático em caso de erro
+- **Pull-to-refresh** com timestamp "Atualizado há X min"
+- **Skeleton loading** nos cards enquanto dados carregam
+
+### Dark Mode
+- 3 opções: Claro, Escuro, Sistema (detecta via useColorScheme)
+- Persistência com AsyncStorage
+- ThemeContext global — todas as telas reativas
+
+### Autenticação
+- AuthContext com SecureStore (expo-secure-store)
+- Interceptor Axios injeta Bearer token automaticamente
+- Fluxo: Login → Registro → "Continuar sem login" (guest browsing)
+- Perfil na tela de Ajustes com logout
+
+### Deep Linking
+- Scheme nativo: `zehofertasapp://offer/:id`
+- Integração com Instagram Stories via página de redirect HTTPS
+- Botão voltar inteligente (router.canGoBack → Home)
+
+### Favoritos (Wishlist)
+- WishlistContext com array de IDs em memória
+- Toggle otimista com rollback
+- Tab dedicada com FlatList e EmptyState
+- Requer autenticação — redireciona pra login se não logado
+
+### Busca
+- SearchBar com debounce (3+ caracteres)
+- Histórico de pesquisas persistido com AsyncStorage (últimas 10)
+- Overlay de pesquisas recentes ao focar no input
+- Delete individual ou limpar tudo
+
+### Push Notifications (preparado)
+- Captura de Expo Push Token via expo-notifications
+- Envio automático ao backend após autenticação
+- Canal Android configurado com vibração e cor do tema
+
+---
+
+## 🏗️ Tech Stack
+
+| Camada | Tecnologia |
+|--------|-----------|
+| Framework | React Native + Expo SDK 55 |
+| Navegação | Expo Router (file-based) |
+| Estado | TanStack Query (React Query) + Context API |
+| HTTP | Axios |
+| Estilização | StyleSheet.create nativo + Theme Context |
+| Ícones | @expo/vector-icons (Ionicons) |
+| Imagens | expo-image (contentFit) |
+| Auth | expo-secure-store + JWT |
+| Storage | AsyncStorage (tema, histórico de busca) |
+| Notificações | expo-notifications + expo-device |
+
+---
+
+## 📱 Telas
+
+| Tela | Descrição |
+|------|-----------|
+| Home | Carrossel de destaques + grid de ofertas + filtros por categoria + busca |
+| Categorias | Listagem de ofertas por categoria |
+| Favoritos | Ofertas salvas pelo usuário (requer auth) |
+| Ajustes | Dark Mode toggle + perfil + logout |
+| Detalhe | Imagem, preço, descrição, botão de compra, coração |
+| Login | Email + senha + "Continuar sem login" |
+| Registro | Nome + email + senha + confirmação |
+
+---
+
+## 🚀 Como Rodar
+
+### Pré-requisitos
+- Node.js 18+
+- Expo CLI (`npm install -g expo-cli` ou use `npx`)
+- Celular com Expo Go ou build de desenvolvimento
+
+### Setup
+
+```bash
+# 1. Clone
+git clone https://github.com/JoseBaptistaSjr/zeh-ofertas-app.git
+cd zeh-ofertas-app
+
+# 2. Instale
+npm install
+
+# 3. Configure (opcional — API de produção já está no código)
+# Crie .env com EXPO_PUBLIC_API_URL se quiser apontar pro backend local
+
+# 4. Rode
+npx expo start
+```
+
+### Build
+
+```bash
+# APK de desenvolvimento
+eas build --platform android --profile development
+
+# APK de preview (sem dev client — deep link funciona)
+eas build --platform android --profile preview
+
+# Bundle de produção (Play Store)
+eas build --platform android --profile production
+```
+
+---
+
+## 📁 Estrutura
+
+```
+app/
+├── _layout.tsx              # RootLayout (Auth + Theme + Query providers)
+├── (auth)/
+│   ├── _layout.tsx          # Redirect se autenticado
+│   ├── login.tsx
+│   └── register.tsx
+├── (tabs)/
+│   ├── _layout.tsx          # 4 tabs: Home, Categorias, Favoritos, Ajustes
+│   ├── index.tsx            # Home
+│   ├── categories.tsx
+│   ├── wishlist.tsx
+│   └── settings.tsx
+├── offer/
+│   └── [id].tsx             # Detalhe (deep link target)
+└── category/
+    └── [slug].tsx
+
+components/
+├── OfferCard.tsx            # Card com coração de favorito
+├── FeaturedBanner.tsx       # Carrossel horizontal
+├── CategoryChip.tsx         # Filtro em pílula
+├── SearchBar.tsx            # Input com foco/blur handlers
+├── EmptyState.tsx
+└── OfferCardSkeleton.tsx
+
+contexts/
+├── AuthContext.tsx           # JWT + SecureStore
+├── ThemeContext.tsx          # Dark Mode
+└── WishlistContext.tsx       # Optimistic toggle
+
+hooks/
+├── useOffers.ts             # Infinite query
+├── useFeaturedOffers.ts     # Featured query
+├── useOffer.ts              # Single offer
+├── useOffersByCategory.ts
+├── useWishlistOffers.ts     # Wishlist query
+├── useSearchHistory.ts      # AsyncStorage
+└── useTheme.ts              # Color scheme
+
+services/
+├── api.ts                   # Axios + auth + wishlist + push
+└── pushNotifications.ts     # Expo push token
+
+constants/
+└── theme.ts                 # Light + Dark palettes
+```
+
+---
+
+## 🎨 Identidade Visual
+
+| Token | Light | Dark |
+|-------|-------|------|
+| Primary | `#6B21A8` | `#7C3AED` |
+| Accent | `#FACC15` | `#FACC15` |
+| Background | `#F5F5F7` | `#0F1117` |
+| Surface | `#FFFFFF` | `#1A1D27` |
+| Text | `#1A202C` | `#E2E8F0` |
+
+---
+
+## 📝 Licença
+
+Projeto privado — uso pessoal e portfólio.
+
+---
+
+Desenvolvido por **José Baptista Jr** — [GitHub](https://github.com/JoseBaptistaSjr)
