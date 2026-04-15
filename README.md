@@ -97,7 +97,7 @@ O app é parte de um ecossistema maior que inclui um backend NestJS com motor de
 | Categorias | Listagem de ofertas por categoria |
 | Favoritos | Ofertas salvas pelo usuário (requer auth) |
 | Ajustes | Dark Mode toggle + perfil + logout |
-| Detalhe | Imagem, preço, descrição, botão de compra, coração |
+| Detalhe | Imagem, preço, descrição, botão de compra, coração, reportar oferta |
 | Login | Email + senha + "Continuar sem login" |
 | Registro | Nome + email + senha + confirmação |
 | Onboarding | 3 slides com ícones, dots de progresso, "Pular" e "Começar" (só na 1ª abertura) |

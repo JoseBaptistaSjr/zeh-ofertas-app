@@ -124,3 +124,7 @@ export async function getWishlistIds(): Promise<string[]> {
 export async function updatePushToken(token: string): Promise<void> {
   await api.patch('/auth/push-token', { token });
 }
+
+export async function reportOffer(id: string): Promise<void> {
+  await api.post(`/offers/${id}/report`);
+}

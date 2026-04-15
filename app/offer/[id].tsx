@@ -2,11 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
   Linking,
+  Pressable,
   ScrollView,
   Share,
   StyleSheet,
@@ -19,7 +20,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { useAppTheme } from '../../contexts/ThemeContext';
 import { theme } from '../../constants/theme';
 import { useOffer } from '../../hooks/useOffer';
-import { IOffer, trackOfferClick } from '../../services/api';
+import { IOffer, reportOffer, trackOfferClick } from '../../services/api';
 
 const STORE_LABEL: Record<IOffer['store'], string> = {
   AMAZON: 'Amazon',
@@ -90,6 +91,7 @@ export default function OfferDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: offer, isLoading, isError, refetch } = useOffer(id);
   const { colors } = useAppTheme();
+  const [hasReported, setHasReported] = useState(false);
 
   const handleGoBack = () => {
     if (router.canGoBack()) {
@@ -148,6 +150,17 @@ export default function OfferDetailScreen() {
     Alert.alert('Cupom copiado!', `"${offer.couponCode}" copiado para a área de transferência.`, [
       { text: 'OK', onPress: handleViewOffer },
     ]);
+  };
+
+  const handleReport = async () => {
+    if (hasReported) return;
+    try {
+      await reportOffer(id);
+      setHasReported(true);
+      Alert.alert('Obrigado!', 'Recebemos o seu aviso e vamos analisar a oferta.');
+    } catch {
+      Alert.alert('Erro', 'Não foi possível enviar o aviso agora. Tente novamente.');
+    }
   };
 
   const handleShare = async () => {
@@ -313,6 +326,21 @@ export default function OfferDetailScreen() {
                 </TouchableOpacity>
               )
             )}
+            <Pressable
+              style={styles.reportButton}
+              onPress={handleReport}
+              disabled={hasReported}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons
+                name={hasReported ? 'checkmark-circle-outline' : 'flag-outline'}
+                size={16}
+                color={colors.textMuted}
+              />
+              <Text style={[styles.reportText, { color: colors.textMuted }]}>
+                {hasReported ? 'Oferta reportada. Obrigado!' : 'Achou algum problema? Reportar oferta'}
+              </Text>
+            </Pressable>
           </View>
         </ScrollView>
       )}
@@ -513,5 +541,18 @@ const styles = StyleSheet.create({
   },
   ctaButtonDisabled: {
     opacity: 0.5,
+  },
+  reportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: theme.spacing.md,
+    marginTop: theme.spacing.lg,
+    marginBottom: theme.spacing.xl,
+  },
+  reportText: {
+    fontSize: 13,
+    textDecorationLine: 'underline',
   },
 });
