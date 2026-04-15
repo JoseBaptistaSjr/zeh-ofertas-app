@@ -60,6 +60,11 @@ O app é parte de um ecossistema maior que inclui um backend NestJS com motor de
 - Overlay de pesquisas recentes ao focar no input
 - Delete individual ou limpar tudo
 
+### Onboarding
+- 3 slides animados (FlatList horizontal paginada) exibidos apenas na primeira abertura
+- Persistência via AsyncStorage — nunca aparece novamente após "Começar" ou "Pular"
+- Bypass automático no RootLayout via `useEffect` com `router.replace`
+
 ### Push Notifications (preparado)
 - Captura de Expo Push Token via expo-notifications
 - Envio automático ao backend após autenticação
@@ -95,6 +100,7 @@ O app é parte de um ecossistema maior que inclui um backend NestJS com motor de
 | Detalhe | Imagem, preço, descrição, botão de compra, coração |
 | Login | Email + senha + "Continuar sem login" |
 | Registro | Nome + email + senha + confirmação |
+| Onboarding | 3 slides com ícones, dots de progresso, "Pular" e "Começar" (só na 1ª abertura) |
 
 ---
 
@@ -152,6 +158,7 @@ app/
 │   ├── categories.tsx
 │   ├── wishlist.tsx
 │   └── settings.tsx
+├── onboarding.tsx           # Onboarding (3 slides, primeira abertura)
 ├── offer/
 │   └── [id].tsx             # Detalhe (deep link target)
 └── category/
@@ -177,6 +184,7 @@ hooks/
 ├── useOffersByCategory.ts
 ├── useWishlistOffers.ts     # Wishlist query
 ├── useSearchHistory.ts      # AsyncStorage
+├── useOnboarding.ts         # AsyncStorage first-launch
 └── useTheme.ts              # Color scheme
 
 services/

@@ -16,7 +16,7 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 - **Estado/Cache:** TanStack Query (React Query)
 - **HTTP:** Axios
 - **Plataforma:** Android (foco) + iOS
-- **Fase atual:** Histórico de pesquisas implementado — AsyncStorage, dropdown sobrepõe conteúdo ao focar SearchBar
+- **Fase atual:** Onboarding implementado — 3 slides com FlatList horizontal, dots de progresso, persistência via AsyncStorage
 
 ---
 

@@ -1,7 +1,7 @@
 import '../services/pushNotifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
-import { ErrorBoundaryProps, Stack } from 'expo-router';
+import { ErrorBoundaryProps, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -9,6 +9,7 @@ import { EmptyState } from '../components/EmptyState';
 import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { ThemeProvider, useAppTheme } from '../contexts/ThemeContext';
 import { WishlistProvider } from '../contexts/WishlistContext';
+import { useOnboarding } from '../hooks/useOnboarding';
 
 // Prevent the splash screen from auto-hiding before the app is ready.
 SplashScreen.preventAutoHideAsync();
@@ -35,9 +36,17 @@ const queryClient = new QueryClient();
 
 function RootLayoutInner({ onLayout }: { onLayout: () => void }) {
   const { colors, isDark } = useAppTheme();
-  const { isLoading } = useAuth();
+  const { isLoading: authLoading } = useAuth();
+  const { hasSeenOnboarding, isLoading: onboardingLoading } = useOnboarding();
+  const router = useRouter();
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!onboardingLoading && hasSeenOnboarding === false) {
+      router.replace('/onboarding');
+    }
+  }, [onboardingLoading, hasSeenOnboarding]);
+
+  if (authLoading || onboardingLoading) {
     return <View style={{ flex: 1, backgroundColor: colors.background }} onLayout={onLayout} />;
   }
 
@@ -49,8 +58,10 @@ function RootLayoutInner({ onLayout }: { onLayout: () => void }) {
           headerShown: false,
         }}
       >
+        <Stack.Screen name="onboarding" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="offer" />
       </Stack>
       <StatusBar style={isDark ? 'light' : 'dark'} />
     </View>
