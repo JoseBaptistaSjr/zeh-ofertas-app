@@ -2,6 +2,7 @@
 
 > Vitrine de ofertas e promoções para consumidores finais, com favoritos na nuvem, Dark Mode, Deep Linking e push notifications.
 
+![CI](https://github.com/JoseBaptistaSjr/zeh-ofertas-app/actions/workflows/ci.yml/badge.svg)
 ![Expo](https://img.shields.io/badge/Expo-SDK_55-000020?logo=expo)
 ![React Native](https://img.shields.io/badge/React_Native-0.83-61DAFB?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
