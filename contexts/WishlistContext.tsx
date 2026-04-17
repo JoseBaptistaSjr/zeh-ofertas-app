@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { usePostHog } from 'posthog-react-native';
 import { useAuth } from './AuthContext';
 import { toggleWishlist as apiToggle, getWishlistIds } from '../services/api';
 
@@ -15,6 +16,7 @@ const WishlistContext = createContext<WishlistContextData | null>(null);
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
+  const posthog = usePostHog();
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -45,6 +47,10 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
     try {
       await apiToggle(offerId);
+      posthog?.capture('wishlist_toggled', {
+        offer_id: offerId,
+        action: wasFavorite ? 'removed' : 'added',
+      });
       queryClient.invalidateQueries({ queryKey: ['wishlist'] });
     } catch {
       setWishlistIds(prev =>
@@ -53,7 +59,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
           : prev.filter(id => id !== offerId),
       );
     }
-  }, [wishlistIds, queryClient]);
+  }, [wishlistIds, posthog, queryClient]);
 
   return (
     <WishlistContext.Provider value={{ wishlistIds, isFavorite, toggleFavorite, isLoading }}>

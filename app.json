@@ -24,7 +24,8 @@
           "icon": "./assets/logoAPP.png",
           "color": "#6B21A8"
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "android": {
       "package": "com.zehofertashub.app",

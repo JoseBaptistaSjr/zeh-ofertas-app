@@ -60,6 +60,14 @@ O app é parte de um ecossistema maior que inclui um backend NestJS com motor de
 - Overlay de pesquisas recentes ao focar no input
 - Delete individual ou limpar tudo
 
+### Product Analytics (PostHog)
+- Rastreamento automático de telas via `usePathname` + `posthog.screen()`
+- Eventos de conversão: `offer_clicked` com store, preço e categoria
+- Engagement: `wishlist_toggled` (added/removed), `offer_reported`
+- Funil de onboarding: `onboarding_completed` vs `onboarding_skipped` (com slide_index)
+- Identificação de usuário após login (`posthog.identify`) e reset no logout
+- Graceful degradation: sem `EXPO_PUBLIC_POSTHOG_API_KEY`, app funciona sem analytics
+
 ### Onboarding
 - 3 slides animados (FlatList horizontal paginada) exibidos apenas na primeira abertura
 - Persistência via AsyncStorage — nunca aparece novamente após "Começar" ou "Pular"
@@ -86,6 +94,7 @@ O app é parte de um ecossistema maior que inclui um backend NestJS com motor de
 | Auth | expo-secure-store + JWT |
 | Storage | AsyncStorage (tema, histórico de busca) |
 | Notificações | expo-notifications + expo-device |
+| Analytics | PostHog (posthog-react-native) |
 
 ---
 
@@ -121,8 +130,11 @@ cd zeh-ofertas-app
 # 2. Instale
 npm install
 
-# 3. Configure (opcional — API de produção já está no código)
-# Crie .env com EXPO_PUBLIC_API_URL se quiser apontar pro backend local
+# 3. Configure
+# Crie .env com as variáveis abaixo (o .env.example serve de referência):
+# EXPO_PUBLIC_API_URL=http://10.0.2.2:3000      ← API local (emulador Android)
+# EXPO_PUBLIC_POSTHOG_API_KEY=phc_...           ← Analytics (opcional)
+# EXPO_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
 
 # 4. Rode
 npx expo start

@@ -11,12 +11,12 @@
 O objetivo é apresentar produtos com desconto de forma visualmente atrativa, permitindo
 que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shopee).
 
-- **Stack principal:** React Native · Expo SDK 55 · TypeScript · Expo Router
+- **Stack principal:** React Native · Expo SDK 55 · TypeScript · Expo Router · PostHog Analytics
 - **Estilização:** StyleSheet.create nativo do React Native + theme.ts
 - **Estado/Cache:** TanStack Query (React Query)
 - **HTTP:** Axios
 - **Plataforma:** Android (foco) + iOS
-- **Fase atual:** Onboarding implementado — 3 slides com FlatList horizontal, dots de progresso, persistência via AsyncStorage
+- **Fase atual:** PostHog Analytics integrado — screen tracking, eventos de conversão, identificação de usuários
 
 ---
 

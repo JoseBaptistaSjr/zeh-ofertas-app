@@ -1,7 +1,7 @@
 import '../services/pushNotifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
-import { ErrorBoundaryProps, Stack, useRouter } from 'expo-router';
+import { ErrorBoundaryProps, Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { ThemeProvider, useAppTheme } from '../contexts/ThemeContext';
 import { WishlistProvider } from '../contexts/WishlistContext';
 import { useOnboarding } from '../hooks/useOnboarding';
+import { PostHogProvider, usePostHog } from 'posthog-react-native';
 
 // Prevent the splash screen from auto-hiding before the app is ready.
 SplashScreen.preventAutoHideAsync();
@@ -39,6 +40,14 @@ function RootLayoutInner({ onLayout }: { onLayout: () => void }) {
   const { isLoading: authLoading } = useAuth();
   const { hasSeenOnboarding, isLoading: onboardingLoading } = useOnboarding();
   const router = useRouter();
+  const posthog = usePostHog();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (posthog && pathname) {
+      posthog.screen(pathname);
+    }
+  }, [pathname, posthog]);
 
   useEffect(() => {
     if (!onboardingLoading && hasSeenOnboarding === false) {
@@ -86,7 +95,10 @@ export default function RootLayout() {
     }
   }, [appReady]);
 
-  return (
+  const posthogApiKey = process.env.EXPO_PUBLIC_POSTHOG_API_KEY;
+  const posthogHost = process.env.EXPO_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
+
+  const content = (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <WishlistProvider>
@@ -96,5 +108,15 @@ export default function RootLayout() {
         </WishlistProvider>
       </AuthProvider>
     </QueryClientProvider>
+  );
+
+  if (!posthogApiKey) {
+    return content;
+  }
+
+  return (
+    <PostHogProvider apiKey={posthogApiKey} options={{ host: posthogHost }}>
+      {content}
+    </PostHogProvider>
   );
 }

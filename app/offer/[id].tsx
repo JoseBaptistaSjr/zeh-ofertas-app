@@ -20,6 +20,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { useAppTheme } from '../../contexts/ThemeContext';
 import { theme } from '../../constants/theme';
 import { useOffer } from '../../hooks/useOffer';
+import { usePostHog } from 'posthog-react-native';
 import { IOffer, reportOffer, trackOfferClick } from '../../services/api';
 
 const STORE_LABEL: Record<IOffer['store'], string> = {
@@ -91,6 +92,7 @@ export default function OfferDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: offer, isLoading, isError, refetch } = useOffer(id);
   const { colors } = useAppTheme();
+  const posthog = usePostHog();
   const [hasReported, setHasReported] = useState(false);
 
   const handleGoBack = () => {
@@ -129,6 +131,13 @@ export default function OfferDetailScreen() {
 
   const handleViewOffer = async () => {
     if (!offer?.link) return;
+    posthog?.capture('offer_clicked', {
+      offer_id: id,
+      store: offer.store,
+      original_price: offer.originalPrice,
+      discounted_price: offer.discountedPrice,
+      category: offer.category,
+    });
     try {
       await trackOfferClick(offer.id);
     } catch (err) {
@@ -157,6 +166,7 @@ export default function OfferDetailScreen() {
     try {
       await reportOffer(id);
       setHasReported(true);
+      posthog?.capture('offer_reported', { offer_id: id });
       Alert.alert('Obrigado!', 'Recebemos o seu aviso e vamos analisar a oferta.');
     } catch {
       Alert.alert('Erro', 'Não foi possível enviar o aviso agora. Tente novamente.');

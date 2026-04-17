@@ -11,6 +11,7 @@ import {
   updatePushToken,
 } from '../services/api';
 import { registerForPushNotificationsAsync } from '../services/pushNotifications';
+import { usePostHog } from 'posthog-react-native';
 
 const TOKEN_KEY = 'auth_token';
 
@@ -33,7 +34,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // 2. Computed
   const isAuthenticated = !!user;
 
-  // 3. Inicialização — tenta recuperar token salvo
+  // 3. PostHog
+  const posthog = usePostHog();
+
+  // 4. Inicialização — tenta recuperar token salvo
   useEffect(() => {
     async function loadStoredToken() {
       try {
@@ -55,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loadStoredToken();
   }, []);
 
-  // 4. Envia push token quando autenticado
+  // 5. Envia push token quando autenticado
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -71,7 +75,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
   }, [isAuthenticated]);
 
-  // 5. Callbacks
+  // 6. Identifica usuário no PostHog
+  useEffect(() => {
+    if (user && posthog) {
+      posthog.identify(user.id, {
+        email: user.email,
+        name: user.name,
+      });
+    }
+  }, [user, posthog]);
+
+  // 7. Callbacks
   const signIn = useCallback(async (credentials: ILoginData) => {
     const { accessToken } = await loginUser(credentials);
     await SecureStore.setItemAsync(TOKEN_KEY, accessToken);
@@ -89,10 +103,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    posthog?.reset();
     await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {});
     setApiToken(null);
     setUser(null);
-  }, []);
+  }, [posthog]);
 
   // 6. Provider
   return (

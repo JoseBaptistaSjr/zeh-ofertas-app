@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../constants/theme';
 import { useAppTheme } from '../contexts/ThemeContext';
 import { useOnboarding } from '../hooks/useOnboarding';
+import { usePostHog } from 'posthog-react-native';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -49,6 +50,7 @@ export default function OnboardingScreen() {
   const router = useRouter();
   const { colors, isDark } = useAppTheme();
   const { finishOnboarding } = useOnboarding();
+  const posthog = usePostHog();
   const flatListRef = useRef<FlatList>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -66,9 +68,10 @@ export default function OnboardingScreen() {
   const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 50 }).current;
 
   const handleFinish = useCallback(async () => {
+    posthog?.capture('onboarding_completed');
     await finishOnboarding();
     router.replace('/');
-  }, [finishOnboarding, router]);
+  }, [finishOnboarding, router, posthog]);
 
   const handleNext = useCallback(() => {
     if (isLastSlide) {
@@ -95,7 +98,13 @@ export default function OnboardingScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
         {!isLastSlide ? (
-          <Pressable onPress={handleFinish} hitSlop={12}>
+          <Pressable
+            onPress={() => {
+              posthog?.capture('onboarding_skipped', { slide_index: activeIndex });
+              handleFinish();
+            }}
+            hitSlop={12}
+          >
             <Text style={[styles.skipText, { color: colors.textMuted }]}>Pular</Text>
           </Pressable>
         ) : (
