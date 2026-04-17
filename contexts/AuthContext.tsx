@@ -26,26 +26,14 @@ interface AuthContextData {
 const AuthContext = createContext<AuthContextData | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  // 1. State
   const [user, setUser] = useState<IUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Envia push token quando autenticado
-  useEffect(() => {
-    if (!isAuthenticated) return;
+  // 2. Computed
+  const isAuthenticated = !!user;
 
-    (async () => {
-      try {
-        const token = await registerForPushNotificationsAsync();
-        if (token) {
-          await updatePushToken(token);
-        }
-      } catch (err) {
-        console.error('[Push] Falha ao enviar token:', err);
-      }
-    })();
-  }, [isAuthenticated]);
-
-  // Inicialização — tenta recuperar token salvo
+  // 3. Inicialização — tenta recuperar token salvo
   useEffect(() => {
     async function loadStoredToken() {
       try {
@@ -67,6 +55,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loadStoredToken();
   }, []);
 
+  // 4. Envia push token quando autenticado
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    (async () => {
+      try {
+        const token = await registerForPushNotificationsAsync();
+        if (token) {
+          await updatePushToken(token);
+        }
+      } catch (err) {
+        console.error('[Push] Falha ao enviar token:', err);
+      }
+    })();
+  }, [isAuthenticated]);
+
+  // 5. Callbacks
   const signIn = useCallback(async (credentials: ILoginData) => {
     const { accessToken } = await loginUser(credentials);
     await SecureStore.setItemAsync(TOKEN_KEY, accessToken);
@@ -89,12 +94,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  // 6. Provider
   return (
     <AuthContext.Provider
       value={{
         user,
         isLoading,
-        isAuthenticated: !!user,
+        isAuthenticated,
         signIn,
         signUp,
         signOut,

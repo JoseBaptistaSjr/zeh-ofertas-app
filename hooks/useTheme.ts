@@ -24,7 +24,7 @@ export function useTheme() {
   const isDark =
     mode === 'dark' || (mode === 'system' && systemScheme === 'dark');
 
-  const colors: ThemeColors = isDark ? theme.dark : theme.light;
+  const colors = (isDark ? theme.dark : theme.light) as ThemeColors;
 
   const setThemeMode = useCallback(async (newMode: ThemeMode) => {
     setMode(newMode);
