@@ -40,3 +40,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Configuração local do Claude Code (permissões e caminhos da máquina de cada dev)
+.claude/settings.local.json
