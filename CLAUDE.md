@@ -95,8 +95,8 @@ hooks/
 
 contexts/
 ├── ThemeContext.tsx        ← ThemeProvider + useAppTheme hook ✅
-├── AuthContext.tsx         ← AuthProvider + useAuth hook (SecureStore + Bearer token) ✅
-└── WishlistContext.tsx     ← WishlistProvider + useWishlist hook (toggle otimista) ✅
+├── AuthContext.tsx         ← AuthProvider + useAuth hook (SecureStore + Bearer token; só descarta o token salvo em 401/403, não em erro de rede; login que falha ao carregar o usuário não deixa token salvo) ✅
+└── WishlistContext.tsx     ← WishlistProvider + useWishlist hook (toggle otimista com rollback; ignora carga que termina após logout) ✅
 
 services/
 ├── api.ts                 ← Instância do Axios + funções de API ✅
@@ -118,7 +118,8 @@ npm test            # Jest com preset jest-expo + @testing-library/react-native
 
 - O `lint` chama o **ESLint direto**, não `expo lint`: no CI e em terminais sem TTY o `expo lint` saía com código 0 sem analisar nada.
 - `react-test-renderer` fica fixado na **mesma versão do `react`** (hoje 19.2.0); versões mais novas exigem um React mais novo e quebram o `npm install`.
-- Testes ficam em `__tests__/` ao lado do código testado.
+- Testes ficam em `__tests__/` ao lado do código testado. Contexts são testados com `renderHook` e as dependências nativas mockadas (SecureStore, PostHog, push).
+- Para testar ações que lançam erro, capture o erro **dentro** do `act` (helper `rejectionOf` em `contexts/__tests__/AuthContext.test.tsx`); `await expect(act(...)).rejects` pode concluir antes de o provider terminar o `catch`.
 - O CI (`.github/workflows/ci.yml`) roda typecheck, lint e testes; o `expo-doctor` é informativo (ver pendências: peer deps nativas `expo-font` e `react-native-svg`, e patches do SDK 55).
 
 ---
