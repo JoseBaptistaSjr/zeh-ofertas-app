@@ -7,7 +7,7 @@ on:
     branches: [main, develop]
 
 jobs:
-  type-check:
+  quality:
     runs-on: ubuntu-latest
 
     steps:
@@ -17,15 +17,26 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Type check
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
+      # ESLint direto (não "expo lint", que neste ambiente sai com 0 sem
+      # analisar nada); --max-warnings 0 faz qualquer aviso falhar o job
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test -- --ci
+
+      # Não bloqueante: hoje reprova por peer dependencies nativas ausentes
+      # (expo-font, react-native-svg) e patches do SDK 55 pendentes. Corrigir
+      # exige gerar um build novo do app e testar em aparelho.
       - name: Expo Doctor
         run: npx expo-doctor
         continue-on-error: true

@@ -108,6 +108,21 @@ constants/
 
 ---
 
+## Qualidade de Código
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm run lint        # ESLint (config flat do Expo), --max-warnings 0
+npm test            # Jest com preset jest-expo + @testing-library/react-native
+```
+
+- O `lint` chama o **ESLint direto**, não `expo lint`: no CI e em terminais sem TTY o `expo lint` saía com código 0 sem analisar nada.
+- `react-test-renderer` fica fixado na **mesma versão do `react`** (hoje 19.2.0); versões mais novas exigem um React mais novo e quebram o `npm install`.
+- Testes ficam em `__tests__/` ao lado do código testado.
+- O CI (`.github/workflows/ci.yml`) roda typecheck, lint e testes; o `expo-doctor` é informativo (ver pendências: peer deps nativas `expo-font` e `react-native-svg`, e patches do SDK 55).
+
+---
+
 ## Convenções de Código
 
 | Categoria              | Convenção                            |
