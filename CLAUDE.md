@@ -16,7 +16,7 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 - **Estado/Cache:** TanStack Query (React Query)
 - **HTTP:** Axios
 - **Plataforma:** Android (foco) + iOS
-- **Fase atual:** PostHog Analytics integrado — screen tracking, eventos de conversão, identificação de usuários
+- **Fase atual:** revisão para portfólio — typecheck, lint e testes no CI; contexts de auth e favoritos cobertos por testes. Pendentes: screenshots do README e as peer deps nativas apontadas pelo `expo-doctor`
 
 ---
 
