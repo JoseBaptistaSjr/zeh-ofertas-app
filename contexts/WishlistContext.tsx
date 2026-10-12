@@ -21,15 +21,30 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      setIsLoading(true);
-      getWishlistIds()
-        .then(setWishlistIds)
-        .catch(() => setWishlistIds([]))
-        .finally(() => setIsLoading(false));
-    } else {
+    if (!isAuthenticated) {
       setWishlistIds([]);
+      setIsLoading(false);
+      return;
     }
+
+    // Uma resposta que chega depois do logout (ou de outra troca de sessão)
+    // não pode repor os favoritos da conta anterior
+    let cancelled = false;
+    setIsLoading(true);
+    getWishlistIds()
+      .then((ids) => {
+        if (!cancelled) setWishlistIds(ids);
+      })
+      .catch(() => {
+        if (!cancelled) setWishlistIds([]);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [isAuthenticated]);
 
   const isFavorite = useCallback(
