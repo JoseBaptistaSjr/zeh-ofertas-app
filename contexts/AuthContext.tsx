@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import {
@@ -14,6 +15,12 @@ import { registerForPushNotificationsAsync } from '../services/pushNotifications
 import { usePostHog } from 'posthog-react-native';
 
 const TOKEN_KEY = 'auth_token';
+
+/** A API recusou o token (expirado, inválido ou usuário removido). */
+function isRejectedToken(err: unknown): boolean {
+  const status = isAxiosError(err) ? err.response?.status : undefined;
+  return status === 401 || status === 403;
+}
 
 interface AuthContextData {
   user: IUser | null;
@@ -47,9 +54,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const me = await getMe();
           setUser(me);
         }
-      } catch {
-        // Token inválido ou expirado — limpa
-        await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {});
+      } catch (err) {
+        // Só descarta o token se a API o recusou. Sem internet (ou com a API
+        // fora do ar) não dá para saber se ele vale: mantém para a próxima abertura
+        if (isRejectedToken(err)) {
+          await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {});
+        }
         setApiToken(null);
         setUser(null);
       } finally {
@@ -86,21 +96,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, posthog]);
 
   // 7. Callbacks
-  const signIn = useCallback(async (credentials: ILoginData) => {
-    const { accessToken } = await loginUser(credentials);
+  // Guarda o token e carrega o usuário; se carregar falhar, desfaz tudo.
+  // Senão o token ficaria salvo e o app entraria sozinho na próxima abertura
+  // com um login que, para o usuário, deu erro.
+  const startSession = useCallback(async (accessToken: string) => {
     await SecureStore.setItemAsync(TOKEN_KEY, accessToken);
     setApiToken(accessToken);
-    const me = await getMe();
-    setUser(me);
+    try {
+      const me = await getMe();
+      setUser(me);
+    } catch (err) {
+      await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {});
+      setApiToken(null);
+      throw err;
+    }
   }, []);
 
-  const signUp = useCallback(async (data: IRegisterData) => {
-    const { accessToken } = await registerUser(data);
-    await SecureStore.setItemAsync(TOKEN_KEY, accessToken);
-    setApiToken(accessToken);
-    const me = await getMe();
-    setUser(me);
-  }, []);
+  const signIn = useCallback(
+    async (credentials: ILoginData) => {
+      const { accessToken } = await loginUser(credentials);
+      await startSession(accessToken);
+    },
+    [startSession],
+  );
+
+  const signUp = useCallback(
+    async (data: IRegisterData) => {
+      const { accessToken } = await registerUser(data);
+      await startSession(accessToken);
+    },
+    [startSession],
+  );
 
   const signOut = useCallback(async () => {
     posthog?.reset();
