@@ -8,12 +8,14 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
 ![TanStack Query](https://img.shields.io/badge/TanStack_Query-5-FF4154?logo=reactquery)
 
+<!-- Screenshots: descomentar quando os arquivos existirem em assets/
 <p align="center">
   <img src="./assets/preview-home.png" width="200" />
   <img src="./assets/preview-detail.png" width="200" />
   <img src="./assets/preview-dark.png" width="200" />
   <img src="./assets/preview-wishlist.png" width="200" />
 </p>
+-->
 
 ---
 
@@ -43,6 +45,7 @@ O app é parte de um ecossistema maior que inclui um backend NestJS com motor de
 - Interceptor Axios injeta Bearer token automaticamente
 - Fluxo: Login → Registro → "Continuar sem login" (guest browsing)
 - Perfil na tela de Ajustes com logout
+- Sessão resiliente: abrir o app sem internet não desloga (o token só é descartado quando a API o recusa com 401/403), e um login que falha no meio não deixa token salvo
 
 ### Deep Linking
 - Scheme nativo: `zehofertasapp://offer/:id`
@@ -52,6 +55,7 @@ O app é parte de um ecossistema maior que inclui um backend NestJS com motor de
 ### Favoritos (Wishlist)
 - WishlistContext com array de IDs em memória
 - Toggle otimista com rollback
+- Uma carga de favoritos que termina depois do logout é descartada (não vaza os favoritos da conta anterior)
 - Tab dedicada com FlatList e EmptyState
 - Requer autenticação — redireciona pra login se não logado
 
@@ -117,9 +121,9 @@ O app é parte de um ecossistema maior que inclui um backend NestJS com motor de
 ## 🚀 Como Rodar
 
 ### Pré-requisitos
-- Node.js 18+
-- Expo CLI (`npm install -g expo-cli` ou use `npx`)
-- Celular com Expo Go ou build de desenvolvimento
+- Node.js 20.19.4+ (exigência do React Native 0.83; o CI usa o 22)
+- Emulador Android, simulador iOS ou celular com build de desenvolvimento
+- O backend [zeh-ofertas-hub](https://github.com/JoseBaptistaSjr/zeh-ofertas-hub) rodando localmente (o README dele sobe tudo com Docker, sem keys de terceiros)
 
 ### Setup
 
@@ -131,15 +135,22 @@ cd zeh-ofertas-app
 # 2. Instale
 npm install
 
-# 3. Configure
-# Crie .env com as variáveis abaixo (o .env.example serve de referência):
-# EXPO_PUBLIC_API_URL=http://10.0.2.2:3000      ← API local (emulador Android)
-# EXPO_PUBLIC_POSTHOG_API_KEY=phc_...           ← Analytics (opcional)
-# EXPO_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
+# 3. Configure (ajuste EXPO_PUBLIC_API_URL se não usar o emulador Android)
+cp .env.example .env
 
 # 4. Rode
 npx expo start
 ```
+
+### Qualidade e testes
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm run lint        # ESLint (config do Expo), falha com qualquer aviso
+npm test            # Jest + Testing Library: 24 testes
+```
+
+O CI roda os três a cada PR. Os testes cobrem os contexts de autenticação e favoritos com as dependências nativas mockadas (SecureStore, PostHog, push) e incluem os cenários de falha: sem internet, token recusado, API caindo no meio do favoritar, logout durante uma carga.
 
 ### Build
 
@@ -207,6 +218,20 @@ services/
 constants/
 └── theme.ts                 # Light + Dark palettes
 ```
+
+---
+
+## 🧭 Como desenvolvi
+
+Primeiro projeto completo que construí sozinho, junto com o [backend](https://github.com/JoseBaptistaSjr/zeh-ofertas-hub). O processo foi o mesmo nos dois: [`CLAUDE.md`](./CLAUDE.md) como fonte da verdade das convenções, uma branch por mudança com PR e CI, e o [Claude Code](https://claude.ai/code) como copiloto, com o design aprovado por mim antes e cada PR revisado por mim antes do merge. A história completa, incluindo a revisão de segurança, está no [README do backend](https://github.com/JoseBaptistaSjr/zeh-ofertas-hub#-como-desenvolvi).
+
+No app, o que mais ensinou foi escrever os testes que faltavam. Eles revelaram três bugs que nenhum uso normal mostrava:
+
+- **Abrir o app sem internet deslogava o usuário de vez**: qualquer falha ao carregar o perfil apagava o token salvo.
+- **Login pela metade**: se o perfil falhava logo após o login, a tela mostrava erro, mas o token ficava salvo e o app entrava sozinho na próxima abertura.
+- **Favoritos da conta anterior**: sair da conta enquanto os favoritos carregavam fazia a resposta atrasada reaparecer na sessão deslogada.
+
+Cada correção entrou junto com o teste que falhava antes dela.
 
 ---
 
