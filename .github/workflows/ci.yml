@@ -34,9 +34,7 @@ jobs:
       - name: Tests
         run: npm test -- --ci
 
-      # Não bloqueante: hoje reprova por peer dependencies nativas ausentes
-      # (expo-font, react-native-svg) e patches do SDK 55 pendentes. Corrigir
-      # exige gerar um build novo do app e testar em aparelho.
+      # Versões fora do esperado pelo SDK ou peer deps nativas ausentes
+      # quebram o build nativo; o job falha antes disso
       - name: Expo Doctor
         run: npx expo-doctor
-        continue-on-error: true

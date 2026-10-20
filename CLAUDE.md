@@ -16,7 +16,7 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 - **Estado/Cache:** TanStack Query (React Query)
 - **HTTP:** Axios
 - **Plataforma:** Android (foco) + iOS
-- **Fase atual:** revisão para portfólio — typecheck, lint e testes no CI; contexts de auth e favoritos cobertos por testes. Pendentes: screenshots do README e as peer deps nativas apontadas pelo `expo-doctor`
+- **Fase atual:** revisão para portfólio — typecheck, lint, testes e `expo-doctor` no CI; contexts de auth e favoritos cobertos por testes. Pendente: screenshots do README
 
 ---
 
@@ -33,8 +33,7 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 
 ## API Backend
 
-- **Base URL (desenvolvimento):** `http://10.0.2.2:3000` (emulador Android) / `http://localhost:3000`
-- **Base URL (produção):** a definir
+- **Base URL:** sempre `EXPO_PUBLIC_API_URL` do `.env`, em qualquer build (ver `.env.example`); sem ela, `http://10.0.2.2:3000` (emulador Android). Nunca fixar uma URL de produção no código
 - **Autenticação:** Não necessária para rotas públicas do app
 
 ### Endpoints públicos utilizados pelo app:
@@ -120,7 +119,8 @@ npm test            # Jest com preset jest-expo + @testing-library/react-native
 - `react-test-renderer` fica fixado na **mesma versão do `react`** (hoje 19.2.0); versões mais novas exigem um React mais novo e quebram o `npm install`.
 - Testes ficam em `__tests__/` ao lado do código testado. Contexts são testados com `renderHook` e as dependências nativas mockadas (SecureStore, PostHog, push).
 - Para testar ações que lançam erro, capture o erro **dentro** do `act` (helper `rejectionOf` em `contexts/__tests__/AuthContext.test.tsx`); `await expect(act(...)).rejects` pode concluir antes de o provider terminar o `catch`.
-- O CI (`.github/workflows/ci.yml`) roda typecheck, lint e testes; o `expo-doctor` é informativo (ver pendências: peer deps nativas `expo-font` e `react-native-svg`, e patches do SDK 55).
+- O CI (`.github/workflows/ci.yml`) roda typecheck, lint, testes e `expo-doctor` (bloqueante).
+- Dependências do Expo: atualizar com `npx expo install --fix` (nunca `npm install` direto), conferir com `npx expo-doctor`, e gerar um build de desenvolvimento novo antes do merge — mudanças nativas não aparecem no build antigo.
 
 ---
 
