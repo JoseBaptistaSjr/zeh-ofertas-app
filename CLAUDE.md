@@ -119,7 +119,7 @@ npm test            # Jest com preset jest-expo + @testing-library/react-native
 - `react-test-renderer` fica fixado na **mesma versão do `react`** (hoje 19.2.0); versões mais novas exigem um React mais novo e quebram o `npm install`.
 - Testes ficam em `__tests__/` ao lado do código testado. Contexts são testados com `renderHook` e as dependências nativas mockadas (SecureStore, PostHog, push).
 - Para testar ações que lançam erro, capture o erro **dentro** do `act` (helper `rejectionOf` em `contexts/__tests__/AuthContext.test.tsx`); `await expect(act(...)).rejects` pode concluir antes de o provider terminar o `catch`.
-- O CI (`.github/workflows/ci.yml`) roda typecheck, lint, testes e `expo-doctor` (bloqueante).
+- O CI (`.github/workflows/ci.yml`) roda typecheck, lint, testes e `expo-doctor` (bloqueante, versão fixa). A checagem de versões do SDK roda à parte e só avisa: ela compara com o último patch publicado pela Expo, e um patch novo quebraria o CI sem mudança no repositório.
 - Dependências do Expo: atualizar com `npx expo install --fix` (nunca `npm install` direto), conferir com `npx expo-doctor`, e gerar um build de desenvolvimento novo antes do merge — mudanças nativas não aparecem no build antigo.
 
 ---
