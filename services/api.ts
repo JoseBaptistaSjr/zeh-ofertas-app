@@ -1,10 +1,13 @@
 import axios from 'axios';
 
-const DEV_API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:3000';
-const PROD_API_URL = 'https://zeh-ofertas-hub.onrender.com';
+/**
+ * Endereço da API (zeh-ofertas-hub), vindo do .env em qualquer build — ver
+ * .env.example. Sem a variável, usa o PC visto do emulador Android.
+ */
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3000';
 
 const api = axios.create({
-  baseURL: __DEV__ ? DEV_API_URL : PROD_API_URL,
+  baseURL: API_URL,
 });
 
 // Token em memória (setado pelo AuthContext)

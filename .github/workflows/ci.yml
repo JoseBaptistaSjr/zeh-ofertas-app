@@ -7,7 +7,7 @@ on:
     branches: [main, develop]
 
 jobs:
-  type-check:
+  quality:
     runs-on: ubuntu-latest
 
     steps:
@@ -17,15 +17,34 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Type check
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
+      # ESLint direto (não "expo lint", que neste ambiente sai com 0 sem
+      # analisar nada); --max-warnings 0 faz qualquer aviso falhar o job
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test -- --ci
+
+      # Peer deps nativas ausentes, config inválida e afins quebram o build
+      # nativo; o job falha antes disso. A checagem de versões fica de fora:
+      # ela compara com a última versão publicada do SDK, então um patch novo
+      # da Expo quebraria o CI sem nenhuma mudança no repositório
       - name: Expo Doctor
-        run: npx expo-doctor
+        run: npx expo-doctor@1.21.5
+        env:
+          EXPO_DOCTOR_SKIP_DEPENDENCY_VERSION_CHECK: '1'
+
+      # Versões fora do esperado pelo SDK: só aviso. Atualizar com
+      # "npx expo install --fix" e gerar um build de desenvolvimento novo
+      - name: Versões do SDK
+        run: npx expo install --check
         continue-on-error: true

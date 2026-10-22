@@ -14,7 +14,7 @@ export const CATEGORY_META: Record<IOffer['category'], ICategoryMeta> = {
   OTHER: { label: 'Outros', icon: 'grid-outline' },
 };
 
-export const CATEGORIES: Array<{ slug: IOffer['category']; label: string; icon: string }> =
+export const CATEGORIES: { slug: IOffer['category']; label: string; icon: string }[] =
   (Object.keys(CATEGORY_META) as IOffer['category'][]).map((slug) => ({
     slug,
     ...CATEGORY_META[slug],

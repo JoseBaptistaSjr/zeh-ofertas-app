@@ -53,7 +53,7 @@ function RootLayoutInner({ onLayout }: { onLayout: () => void }) {
     if (!onboardingLoading && hasSeenOnboarding === false) {
       router.replace('/onboarding');
     }
-  }, [onboardingLoading, hasSeenOnboarding]);
+  }, [onboardingLoading, hasSeenOnboarding, router]);
 
   if (authLoading || onboardingLoading) {
     return <View style={{ flex: 1, backgroundColor: colors.background }} onLayout={onLayout} />;

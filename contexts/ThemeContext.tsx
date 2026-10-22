@@ -1,6 +1,5 @@
 import { createContext, ReactNode, useContext } from 'react';
-import { ThemeColors } from '../constants/theme';
-import { theme } from '../constants/theme';
+import { ThemeColors, theme } from '../constants/theme';
 import { ThemeMode, useTheme } from '../hooks/useTheme';
 
 interface ThemeContextValue {
