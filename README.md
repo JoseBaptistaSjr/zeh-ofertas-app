@@ -8,14 +8,12 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
 ![TanStack Query](https://img.shields.io/badge/TanStack_Query-5-FF4154?logo=reactquery)
 
-<!-- Screenshots: descomentar quando os arquivos existirem em assets/
 <p align="center">
-  <img src="./assets/preview-home.png" width="200" />
-  <img src="./assets/preview-detail.png" width="200" />
-  <img src="./assets/preview-dark.png" width="200" />
-  <img src="./assets/preview-wishlist.png" width="200" />
+  <img src="./assets/preview-home.jpg" width="200" alt="Home com destaques e ofertas" />
+  <img src="./assets/preview-detail.jpg" width="200" alt="Detalhe de uma oferta" />
+  <img src="./assets/preview-dark.jpg" width="200" alt="Home no modo escuro" />
+  <img src="./assets/preview-wishlist.jpg" width="200" alt="Favoritos no modo escuro" />
 </p>
--->
 
 ---
 
