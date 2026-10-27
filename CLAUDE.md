@@ -16,7 +16,7 @@ que o usuário acesse o link de afiliado diretamente no app da loja (Amazon/Shop
 - **Estado/Cache:** TanStack Query (React Query)
 - **HTTP:** Axios
 - **Plataforma:** Android (foco) + iOS
-- **Fase atual:** revisão para portfólio — typecheck, lint, testes e `expo-doctor` no CI; contexts de auth e favoritos cobertos por testes. Pendente: screenshots do README
+- **Fase atual:** revisão para portfólio — typecheck, lint, testes e `expo-doctor` no CI; contexts de auth e favoritos cobertos por testes; screenshots no README.
 
 ---
 
